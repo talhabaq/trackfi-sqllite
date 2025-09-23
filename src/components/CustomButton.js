@@ -11,8 +11,8 @@ const CustomButton = ({
   onPress,
   style,
   textStyle,
-  width = wp('90%'), // 👈 Default width
-  height = hp('6%'), // 👈 Default height
+  width = wp('90%'),
+  height = hp('7.5%'),
 }) => {
   const colors = useTheme();
 
@@ -34,10 +34,10 @@ const CustomButton = ({
 const styles = StyleSheet.create({
   button: colors => ({
     backgroundColor: colors.primary,
-    borderRadius: wp('2%'),
+    borderRadius: wp('4%'),
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: hp('1%'),
+    marginVertical: hp('1.5%'),
   }),
   text: colors => ({
     color: colors.text,

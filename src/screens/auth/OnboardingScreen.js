@@ -53,11 +53,11 @@ const OnboardingScreen = ({ navigation }) => {
     if (currentIndex < slides.length - 1) {
       flatListRef.current.scrollToIndex({ index: currentIndex + 1 });
     } else {
-      navigation.replace('Login');
+      navigation.navigate('AuthScreen');
     }
   };
 
-  const handleSkip = () => navigation.replace('Login');
+  const handleSkip = () => navigation.navigate('AuthScreen');
 
   const onMomentumScrollEnd = e => {
     const offsetX = e.nativeEvent.contentOffset.x;
