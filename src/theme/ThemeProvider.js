@@ -5,7 +5,7 @@ import colors from './colors';
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
-  const scheme = useColorScheme();
+  const scheme = useColorScheme(); // "light" | "dark"
   const theme = scheme === 'dark' ? colors.DarkTheme : colors.LightTheme;
 
   return (
