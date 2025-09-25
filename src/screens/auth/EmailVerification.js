@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TextInput,
   Modal,
-  TouchableOpacity,
   Image,
 } from 'react-native';
 import {

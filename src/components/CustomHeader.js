@@ -24,7 +24,7 @@ const CustomHeader = ({ title, onBackPress }) => {
         <View
           style={[
             styles.arrowWrapper,
-            { backgroundColor: isDark ? '#ADADAD33' : '#0F0F0F' },
+            { backgroundColor: isDark ? '#0F0F0F' : '#ADADAD33' },
           ]}
         >
           {isDark ? (
@@ -37,7 +37,7 @@ const CustomHeader = ({ title, onBackPress }) => {
 
       {/* Title */}
       <View style={styles.titleContainer}>
-        <Text style={[styles.title, { color: isDark ? '#393939' : '#FFFFFF' }]}>
+        <Text style={[styles.title, { color: isDark ? '#FFFFFF' : '#000000' }]}>
           {title}
         </Text>
       </View>
