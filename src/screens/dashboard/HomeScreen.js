@@ -10,8 +10,10 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../theme/ThemeProvider';
 import CustomHeader from '../../components/CustomHeader';
+import CustomModal from '../../components/CustomModal';
 import Graph from '../../assets/svgs/graph.svg';
 import BalanceIcon from '../../assets/svgs/balance.svg';
 import SpendingIcon from '../../assets/svgs/spending.svg';
@@ -48,7 +50,14 @@ const QuickCard = ({ icon: Icon, label, value, change }) => {
   );
 };
 
-const TransactionCard = ({ icon: Icon, category, title, amount }) => {
+const TransactionCard = ({
+  icon: Icon,
+  category,
+  title,
+  amount,
+  onDelete = () => {},
+}) => {
+  const navigation = useNavigation();
   const theme = useTheme();
   return (
     <View style={[styles.transactionCard, { backgroundColor: theme.card }]}>
@@ -72,10 +81,13 @@ const TransactionCard = ({ icon: Icon, category, title, amount }) => {
           RS {amount}
         </Text>
         <View style={styles.actionsRow}>
-          <TouchableOpacity style={styles.actionBtn}>
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() => navigation.navigate('ExpenseDetail')}
+          >
             <EyeIcon width={wp('5.5%')} height={wp('5.5%')} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionBtn}>
+          <TouchableOpacity style={styles.actionBtn} onPress={onDelete}>
             <DeleteIcon
               width={wp('5.5%')}
               height={wp('5.5%')}
@@ -91,6 +103,7 @@ const TransactionCard = ({ icon: Icon, category, title, amount }) => {
 const HomeScreen = ({ navigation }) => {
   const theme = useTheme();
   const [activeTab, setActiveTab] = useState('Today');
+  const [modalVisible, setModalVisible] = useState(false);
 
   return (
     <ScrollView
@@ -191,30 +204,35 @@ const HomeScreen = ({ navigation }) => {
             category="Food"
             title="Gourmet card payment"
             amount="1320"
+            onDelete={() => setModalVisible(true)}
           />
           <TransactionCard
             icon={FoodIcon}
             category="Food"
             title="Medicine purchase at Shaheen Chemist"
             amount="7320"
+            onDelete={() => setModalVisible(true)}
           />
           <TransactionCard
             icon={TransportIcon}
             category="Transportation"
             title="Fuel refill at Shell Super"
             amount="9320"
+            onDelete={() => setModalVisible(true)}
           />
           <TransactionCard
             icon={HealthIcon}
             category="Healthcare"
             title="Medicine purchase at Shaheen Chemist"
             amount="920"
+            onDelete={() => setModalVisible(true)}
           />
           <TransactionCard
             icon={ShoppingIcon}
             category="Shopping"
             title="Shopping for Khaddi"
             amount="1320"
+            onDelete={() => setModalVisible(true)}
           />
         </View>
       )}
@@ -223,6 +241,14 @@ const HomeScreen = ({ navigation }) => {
           <Text style={{ color: theme.placeholder }}>No data available</Text>
         </View>
       )}
+      <CustomModal
+        visible={modalVisible}
+        onCancel={() => setModalVisible(false)}
+        onConfirm={() => {
+          setModalVisible(false);
+          console.log('Expense deleted ✅');
+        }}
+      />
     </ScrollView>
   );
 };
