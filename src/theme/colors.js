@@ -8,6 +8,7 @@ const LightTheme = {
   border: '#D1D3D9',
   placeholder: '#6C6C6C',
   tabbg: '#F1F1F1',
+  cancel: '#EFEFEF',
 };
 
 const DarkTheme = {
@@ -20,6 +21,7 @@ const DarkTheme = {
   border: '#9EA0A4',
   placeholder: '#EEF1F4',
   tabbg: '#1F1F1F',
+  cancel: '#FFFFFF',
 };
 
 export default { LightTheme, DarkTheme };
