@@ -1,14 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 
-const AddScreen = () => {
+const ManualExpense = () => {
   return (
     <View>
-      <Text>AddScreen</Text>
+      <Text>ManualExpense</Text>
     </View>
   );
 };
 
-export default AddScreen;
+export default ManualExpense;
 
 const styles = StyleSheet.create({});
