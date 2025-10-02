@@ -16,7 +16,7 @@ import HomeScreen from '../screens/dashboard/HomeScreen';
 import ExpenseScreen from '../screens/dashboard/ExpenseScreen';
 import StatsScreen from '../screens/dashboard/StatsScreen';
 import SettingsScreen from '../screens/dashboard/SettingsScreen';
-import AddScreen from '../screens/dashboard/AddScreen';
+import AddExpense from '../screens/dashboard/AddExpense';
 
 // Icons
 import HomeIcon from '../assets/svgs/home-unfocused.svg';
@@ -175,7 +175,7 @@ const AddScreenWrapper = () => {
       });
   }, [navigation]);
 
-  return <AddScreen />;
+  return <AddExpense />;
 };
 
 const BottomTabNavigator = () => {

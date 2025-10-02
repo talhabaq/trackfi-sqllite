@@ -8,14 +8,23 @@ import { useTheme } from '../theme/ThemeProvider';
 
 import BackArrowLight from '../assets/svgs/back-arrow-light.svg';
 import BackArrowDark from '../assets/svgs/back-arrow-dark.svg';
+import CrossLight from '../assets/svgs/cross-dark.svg';
+import CrossDark from '../assets/svgs/cross-dark.svg';
 
-const CustomHeader = ({ title, onBackPress }) => {
+const CustomHeader = ({ title, onBackPress, isCross = false }) => {
   const colors = useTheme();
   const isDark = colors.mode === 'dark';
 
+  const Icon = isCross
+    ? isDark
+      ? CrossDark
+      : CrossLight
+    : isDark
+    ? BackArrowDark
+    : BackArrowLight;
+
   return (
     <View style={styles.headerContainer}>
-      {/* Back Arrow */}
       <TouchableOpacity
         onPress={onBackPress}
         activeOpacity={0.7}
@@ -27,15 +36,10 @@ const CustomHeader = ({ title, onBackPress }) => {
             { backgroundColor: isDark ? '#0F0F0F' : '#ADADAD33' },
           ]}
         >
-          {isDark ? (
-            <BackArrowDark width={wp('5%')} height={wp('5%')} />
-          ) : (
-            <BackArrowLight width={wp('5%')} height={wp('5%')} />
-          )}
+          <Icon width={wp('5%')} height={wp('5%')} />
         </View>
       </TouchableOpacity>
 
-      {/* Title */}
       <View style={styles.titleContainer}>
         <Text style={[styles.title, { color: isDark ? '#FFFFFF' : '#000000' }]}>
           {title}

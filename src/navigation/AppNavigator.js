@@ -6,6 +6,8 @@ import EditExpense from '../screens/dashboard/EditExpense';
 import AddGoal from '../screens/dashboard/AddGoal';
 import AddExpense from '../screens/dashboard/AddExpense';
 import ManualExpense from '../screens/dashboard/ManualExpense';
+import VoiceEntry from '../screens/dashboard/VoiceEntry';
+import Analytics from '../screens/dashboard/Analytics';
 const Stack = createStackNavigator();
 
 const AppNavigator = () => {
@@ -24,6 +26,8 @@ const AppNavigator = () => {
       <Stack.Screen name="EditExpense" component={EditExpense} />
       <Stack.Screen name="AddGoal" component={AddGoal} />
       <Stack.Screen name="ManualExpense" component={ManualExpense} />
+      <Stack.Screen name="VoiceEntry" component={VoiceEntry} />
+      <Stack.Screen name="Analytics" component={Analytics} />
     </Stack.Navigator>
   );
 };
