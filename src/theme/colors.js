@@ -10,6 +10,7 @@ const LightTheme = {
   tabbg: '#F1F1F1',
   cancel: '#EFEFEF',
   innercard: '#ADADAD33',
+  secondary: '#16A34A1F',
 };
 
 const DarkTheme = {
@@ -24,6 +25,7 @@ const DarkTheme = {
   tabbg: '#1F1F1F',
   cancel: '#FFFFFF',
   innercard: '#ADADAD33',
+  secondary: '#16A34A1F',
 };
 
 export default { LightTheme, DarkTheme };

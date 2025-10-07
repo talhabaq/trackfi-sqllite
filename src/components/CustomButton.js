@@ -18,11 +18,7 @@ const CustomButton = ({
 
   return (
     <TouchableOpacity
-      style={[
-        styles.button(colors),
-        { width, height }, // default apply hoga
-        style, // agar override karna ho to optional
-      ]}
+      style={[styles.button(colors), { width, height }, style]}
       onPress={onPress}
       activeOpacity={0.8}
     >
