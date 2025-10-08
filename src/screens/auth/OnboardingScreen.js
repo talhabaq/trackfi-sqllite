@@ -162,11 +162,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: hp('6%'),
   },
   skipBtn: {
     position: 'absolute',
-    top: hp('10%'),
+    top: hp('5%'),
     right: wp('5%'),
     zIndex: 5,
   },

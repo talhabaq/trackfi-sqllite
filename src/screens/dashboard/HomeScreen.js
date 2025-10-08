@@ -33,7 +33,7 @@ const QuickCard = ({ icon: Icon, label, value, change }) => {
     <View style={[styles.card, { backgroundColor: theme.card }]}>
       <View style={styles.iconRow}>
         <View style={[styles.iconWrapper, { backgroundColor: theme.primary }]}>
-          <Icon width={wp('5%')} height={wp('5%')} fill={'#fff'} />
+          <Icon width={wp('5%')} height={wp('5%')} />
         </View>
         <Text
           style={[

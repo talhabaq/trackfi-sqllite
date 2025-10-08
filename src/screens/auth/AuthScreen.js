@@ -16,11 +16,9 @@ import CheckboxUncheckedLight from '../../assets/svgs/checkbox-unchecked.svg';
 import CheckboxCheckedDark from '../../assets/svgs/checkbox-checked.svg';
 import CheckboxUncheckedDark from '../../assets/svgs/checkbox-unchecked.svg';
 
-const AuthScreen = ({ navigation }) => {
+const AuthScreen = ({ navigation, setIsLoggedIn }) => {
   const colors = useTheme();
   const [activeTab, setActiveTab] = useState('signup');
-
-  // Form States
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -149,7 +147,7 @@ const AuthScreen = ({ navigation }) => {
           />
 
           {/* Sign In Button */}
-          <CustomButton title="Sign In" onPress={() => {}} />
+          <CustomButton title="Sign In" onPress={() => setIsLoggedIn(true)} />
         </View>
       )}
 

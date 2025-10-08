@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  Modal,
-  Image,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, Modal, Image } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -118,7 +111,7 @@ const EmailVerification = ({ navigation }) => {
               title={'Continue'}
               onPress={() => {
                 setSuccessModal(false);
-                // navigation.navigate('Home');
+                navigation.navigate('Profile');
               }}
             />
           </View>
