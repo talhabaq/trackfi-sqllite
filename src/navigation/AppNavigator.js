@@ -9,6 +9,8 @@ import ManualExpense from '../screens/dashboard/ManualExpense';
 import VoiceEntry from '../screens/dashboard/VoiceEntry';
 import Analytics from '../screens/dashboard/Analytics';
 import GoalsScreen from '../screens/dashboard/GoalsScreen';
+import ProfileSetting from '../screens/dashboard/ProfileSetting';
+import AIEmailTracking from '../screens/dashboard/AIEmailTracking';
 const Stack = createStackNavigator();
 
 const AppNavigator = () => {
@@ -30,6 +32,8 @@ const AppNavigator = () => {
       <Stack.Screen name="VoiceEntry" component={VoiceEntry} />
       <Stack.Screen name="Analytics" component={Analytics} />
       <Stack.Screen name="GoalsScreen" component={GoalsScreen} />
+      <Stack.Screen name="ProfileSetting" component={ProfileSetting} />
+      <Stack.Screen name="AIEmailTracking" component={AIEmailTracking} />
     </Stack.Navigator>
   );
 };

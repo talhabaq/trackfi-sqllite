@@ -15,7 +15,6 @@ const AppContent = ({ isLoggedIn, setIsLoggedIn }) => {
       }}
     >
       <StatusBar
-        translucent
         backgroundColor="transparent"
         barStyle={isDark ? 'light-content' : 'dark-content'}
       />

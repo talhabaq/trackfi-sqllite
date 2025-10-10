@@ -67,7 +67,10 @@ const SettingsScreen = ({ navigation }) => {
           johndoe@example.com
         </Text>
 
-        <TouchableOpacity style={styles.profileSettingRow}>
+        <TouchableOpacity
+          style={styles.profileSettingRow}
+          onPress={() => navigation.navigate('ProfileSetting')}
+        >
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.card }]}>
               <UserIcon width={wp('5%')} height={wp('5%')} />
@@ -86,6 +89,7 @@ const SettingsScreen = ({ navigation }) => {
           styles.trackingCard,
           { backgroundColor: colors.secondary, borderColor: colors.primary },
         ]}
+        onPress={() => navigation.navigate('AIEmailTracking')}
       >
         <View style={[styles.iconWrapper, { borderColor: colors.text }]}>
           <MailIcon width={wp('5%')} height={wp('5%')} />
