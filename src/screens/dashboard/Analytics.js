@@ -15,14 +15,15 @@ import {
 import { useTheme } from '../../theme/ThemeProvider';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import CustomHeader from '../../components/CustomHeader';
+import CustomButton from '../../components/CustomButton';
 import ArrowUp from '../../assets/svgs/arrow-up.svg';
 import ArrowDown from '../../assets/svgs/arrow-down.svg';
-import DonutRing from './DonutRing';
 import ArrowRight from '../../assets/svgs/arrow-right.svg';
+import DonutRing from './DonutRing';
 
 const screenWidth = Dimensions.get('window').width;
 
-// Dummy data
+// Dummy Data
 const sampleData = {
   today: [
     { month: 'Jan', income: 2000, expenses: 1200, savings: 800 },
@@ -42,9 +43,9 @@ const sampleData = {
   ],
 };
 
-// Category Data
+// Category & Goals Data
 const categories = [
-  { color: '#EF4444', label: 'Food & Dining', amount: 847, percent: '28%' },
+  { color: '#EF4444', label: 'Food & Dining', amount: 847, percent: '26%' },
   { color: '#3B82F6', label: 'Transportation', amount: 523, percent: '17%' },
   { color: '#A855F7', label: 'Shopping', amount: 432, percent: '14%' },
   { color: '#22C55E', label: 'Entertainment', amount: 298, percent: '10%' },
@@ -53,7 +54,6 @@ const categories = [
   { color: '#9CA3AF', label: 'Others', amount: 421, percent: '14%' },
 ];
 
-// Merchant Data
 const merchants = [
   { color: '#F59E0B', label: 'Amazon', amount: 1200, percent: '45%' },
   { color: '#000000', label: 'Uber', amount: 450, percent: '20%' },
@@ -62,7 +62,6 @@ const merchants = [
   { color: '#9CA3AF', label: 'Others', amount: 200, percent: '10%' },
 ];
 
-// Goals Data
 const goals = [
   { title: 'Health Care', current: 8500, total: 15000, percent: 57 },
   { title: 'Transportation', current: 3200, total: 8000, percent: 40 },
@@ -112,25 +111,48 @@ const Analytics = () => {
         onBackPress={() => navigation.goBack()}
       />
 
-      {/* Income & Expense Cards */}
+      {/* Top Summary Cards */}
       <View style={styles.row}>
-        <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <View style={styles.iconRow}>
-            <ArrowUp width={18} height={18} fill="#22C55E" />
-            <Text style={[styles.percent, { color: '#22C55E' }]}>+12.5%</Text>
+        {[
+          {
+            icon: <ArrowUp width={18} height={18} fill="#22C55E" />,
+            label: 'Total Income',
+            value: '$15,420',
+            color: '#22C55E',
+            change: '+12.5%',
+          },
+          {
+            icon: <ArrowDown width={18} height={18} fill="#EF4444" />,
+            label: 'Total Expenses',
+            value: '$9,730',
+            color: '#EF4444',
+            change: '-8.2%',
+          },
+        ].map((item, index) => (
+          <View
+            key={index}
+            style={[
+              styles.summaryCard,
+              {
+                backgroundColor: colors.card,
+                shadowColor: colors.isDark ? '#000' : '#000',
+              },
+            ]}
+          >
+            <View style={styles.iconRow}>
+              {item.icon}
+              <Text style={[styles.percent, { color: item.color }]}>
+                {item.change}
+              </Text>
+            </View>
+            <Text style={[styles.label, { color: colors.placeholder }]}>
+              {item.label}
+            </Text>
+            <Text style={[styles.amount, { color: item.color }]}>
+              {item.value}
+            </Text>
           </View>
-          <Text style={styles.label}>Total Income</Text>
-          <Text style={[styles.amount, { color: '#22C55E' }]}>$15,420</Text>
-        </View>
-
-        <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <View style={styles.iconRow}>
-            <ArrowDown width={18} height={18} fill="#EF4444" />
-            <Text style={[styles.percent, { color: '#EF4444' }]}>-8.2%</Text>
-          </View>
-          <Text style={styles.label}>Total Expenses</Text>
-          <Text style={[styles.amount, { color: '#EF4444' }]}>$9,730</Text>
-        </View>
+        ))}
       </View>
 
       {/* Spending Trends */}
@@ -146,161 +168,131 @@ const Analytics = () => {
           backgroundGradientFrom: colors.card,
           backgroundGradientTo: colors.card,
           decimalPlaces: 0,
-          color: (opacity = 1) => `rgba(255,255,255,${opacity})`,
-          labelColor: () => '#9CA3AF',
-          propsForDots: { r: '4', strokeWidth: '2', stroke: '#fff' },
+          color: opacity =>
+            colors.isDark
+              ? `rgba(255,255,255,${opacity})`
+              : `rgba(0,0,0,${opacity * 0.8})`,
+          labelColor: () => (colors.isDark ? '#9CA3AF' : '#6B7280'),
+          propsForDots: {
+            r: '4',
+            strokeWidth: '2',
+            stroke: colors.isDark ? '#fff' : '#000',
+          },
         }}
         bezier
         style={styles.chart}
       />
 
-      {/* Bottom Tabs */}
-      <View style={styles.bottomRow}>
-        <TouchableOpacity
-          style={[
-            styles.button,
-            {
-              backgroundColor: activeTab === 'category' ? '#22C55E' : '#111827',
-            },
-          ]}
+      {/* Category / Merchant Tabs */}
+      <View style={styles.tabRow}>
+        <CustomButton
+          title="Category"
           onPress={() => setActiveTab('category')}
-        >
-          <Text style={[styles.buttonText, { color: '#fff' }]}>Category</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.button,
-            {
-              backgroundColor: activeTab === 'merchant' ? '#22C55E' : '#111827',
-            },
-          ]}
+          style={{
+            flex: 1,
+            marginRight: 8,
+            backgroundColor:
+              activeTab === 'category' ? colors.primary : colors.card,
+          }}
+          textStyle={{
+            color: activeTab === 'category' ? '#fff' : colors.text,
+          }}
+        />
+        <CustomButton
+          title="Merchant"
           onPress={() => setActiveTab('merchant')}
+          style={{
+            flex: 1,
+            backgroundColor:
+              activeTab === 'merchant' ? colors.primary : colors.card,
+          }}
+          textStyle={{
+            color: activeTab === 'merchant' ? '#fff' : colors.text,
+          }}
+        />
+      </View>
+
+      {/* Dynamic Content */}
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>
+        {activeTab === 'category' ? 'Category Breakdown' : 'Merchant Breakdown'}
+      </Text>
+      <DonutRing
+        data={activeTab === 'category' ? categories : merchants}
+        totalLabel="Total"
+      />
+
+      {(activeTab === 'category' ? categories : merchants).map((item, idx) => (
+        <View key={idx} style={styles.categoryRow}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={[styles.dot, { backgroundColor: item.color }]} />
+            <Text style={[styles.categoryLabel, { color: colors.text }]}>
+              {item.label}
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={[styles.amountGreen]}>${item.amount}</Text>
+            <Text style={[styles.percentGrey, { color: colors.placeholder }]}>
+              {item.percent}
+            </Text>
+          </View>
+        </View>
+      ))}
+
+      {/* Financial Goals */}
+      <View style={styles.goalsHeader}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          Financial Goals
+        </Text>
+        <TouchableOpacity
+          style={{ flexDirection: 'row', alignItems: 'center' }}
+          onPress={() => navigation.navigate('GoalsScreen')}
         >
-          <Text style={[styles.buttonText, { color: '#fff' }]}>Merchant</Text>
+          <Text style={[styles.viewMore, { color: colors.primary }]}>
+            View More
+          </Text>
+          <ArrowRight
+            width={16}
+            height={16}
+            fill={colors.primary}
+            style={{ marginLeft: 4 }}
+          />
         </TouchableOpacity>
       </View>
 
-      {/* Tab Content */}
-      {activeTab === 'category' ? (
-        <>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Category Breakdown
-          </Text>
-
-          {/* Donut for Category */}
-          <DonutRing data={categories} totalLabel="Total" />
-
-          {/* Category List */}
-          {categories.map((item, idx) => (
-            <View key={idx} style={styles.categoryRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <View style={[styles.dot, { backgroundColor: item.color }]} />
-                <Text style={[styles.categoryLabel, { color: colors.text }]}>
-                  {item.label}
-                </Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={[styles.amountGreen]}>${item.amount}</Text>
-                <Text style={[styles.percentGrey]}>{item.percent}</Text>
-              </View>
-            </View>
-          ))}
-
-          {/* Financial Goals */}
-          <View style={styles.goalsHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Financial Goals
+      {goals.map((goal, idx) => (
+        <View
+          key={idx}
+          style={[
+            styles.goalCard,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.goalHeader}>
+            <Text style={{ color: colors.text, fontWeight: '600' }}>
+              {goal.title}
             </Text>
-            <TouchableOpacity
-              style={{ flexDirection: 'row', alignItems: 'center' }}
-              onPress={() => navigation.navigate('GoalsScreen')}
-            >
-              <Text style={styles.viewMore}>View More</Text>
-              <ArrowRight
-                width={16}
-                height={16}
-                fill="#22C55E"
-                style={{ marginLeft: 4 }}
-              />
-            </TouchableOpacity>
-          </View>
-
-          {goals.map((goal, idx) => (
-            <View key={idx} style={styles.goalCard}>
-              <View style={styles.goalHeader}>
-                <Text style={{ color: colors.text, fontWeight: '600' }}>
-                  {goal.title}
-                </Text>
-                <Text style={{ color: '#9CA3AF' }}>
-                  ${goal.current} / ${goal.total}
-                </Text>
-              </View>
-              <View style={styles.goalProgressWrapper}>
-                <View
-                  style={[styles.goalProgress, { width: `${goal.percent}%` }]}
-                />
-              </View>
-              <Text style={styles.goalPercent}>{goal.percent}%</Text>
-            </View>
-          ))}
-        </>
-      ) : (
-        <>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Merchant Breakdown
-          </Text>
-
-          {/* Donut for Merchant */}
-          <DonutRing data={merchants} totalLabel="Total" />
-
-          {/* Merchant List */}
-          {merchants.map((item, idx) => (
-            <View key={idx} style={styles.categoryRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <View style={[styles.dot, { backgroundColor: item.color }]} />
-                <Text style={[styles.categoryLabel, { color: colors.text }]}>
-                  {item.label}
-                </Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={[styles.amountGreen]}>${item.amount}</Text>
-                <Text style={[styles.percentGrey]}>{item.percent}</Text>
-              </View>
-            </View>
-          ))}
-
-          {/* Financial Goals */}
-          <View style={styles.goalsHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Financial Goals
+            <Text style={{ color: colors.placeholder }}>
+              ${goal.current} / ${goal.total}
             </Text>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('GoalsScreen')}
-            >
-              <Text style={styles.viewMore}>View More →</Text>
-            </TouchableOpacity>
           </View>
-
-          {goals.map((goal, idx) => (
-            <View key={idx} style={styles.goalCard}>
-              <View style={styles.goalHeader}>
-                <Text style={{ color: colors.text, fontWeight: '600' }}>
-                  {goal.title}
-                </Text>
-                <Text style={{ color: '#9CA3AF' }}>
-                  ${goal.current} / ${goal.total}
-                </Text>
-              </View>
-              <View style={styles.goalProgressWrapper}>
-                <View
-                  style={[styles.goalProgress, { width: `${goal.percent}%` }]}
-                />
-              </View>
-              <Text style={styles.goalPercent}>{goal.percent}%</Text>
-            </View>
-          ))}
-        </>
-      )}
+          <View
+            style={[
+              styles.goalProgressWrapper,
+              { backgroundColor: colors.innercard },
+            ]}
+          >
+            <View
+              style={[
+                styles.goalProgress,
+                { width: `${goal.percent}%`, backgroundColor: colors.primary },
+              ]}
+            />
+          </View>
+          <Text style={[styles.goalPercent, { color: colors.primary }]}>
+            {goal.percent}%
+          </Text>
+        </View>
+      ))}
     </ScrollView>
   );
 };
@@ -314,11 +306,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginVertical: hp('2%'),
   },
-  card: {
+  summaryCard: {
     width: wp('42%'),
     borderRadius: 15,
     padding: wp('4%'),
     alignItems: 'flex-start',
+    elevation: 3,
   },
   iconRow: {
     flexDirection: 'row',
@@ -326,26 +319,19 @@ const styles = StyleSheet.create({
     marginBottom: hp('1%'),
   },
   percent: { fontSize: wp('3.2%'), fontWeight: '600', marginLeft: 6 },
-  label: { fontSize: wp('3.5%'), color: '#9CA3AF' },
-  amount: { fontSize: wp('5.5%'), fontWeight: 'bold', marginTop: 5 },
+  label: { fontSize: wp('3.3%') },
+  amount: { fontSize: wp('5%'), fontWeight: 'bold', marginTop: 5 },
   sectionTitle: {
     fontSize: wp('4%'),
-    fontWeight: 'bold',
+    fontWeight: '700',
     marginVertical: hp('2%'),
   },
   chart: { marginVertical: hp('2%'), borderRadius: 16 },
-  bottomRow: {
+  tabRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: hp('3%'),
   },
-  button: {
-    flex: 0.48,
-    borderRadius: 20,
-    padding: hp('1.5%'),
-    alignItems: 'center',
-  },
-  buttonText: { fontSize: wp('4%'), fontWeight: '600' },
   categoryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -353,14 +339,20 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   dot: { width: 10, height: 10, borderRadius: 5, marginRight: 10 },
-  categoryLabel: { fontSize: wp('3.5%') },
+  categoryLabel: { fontSize: wp('3.4%') },
   amountGreen: { color: '#22C55E', marginRight: 10, fontWeight: '600' },
-  percentGrey: { color: '#9CA3AF', fontSize: wp('3.3%') },
+  percentGrey: { fontSize: wp('3.3%') },
+  goalsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: hp('3%'),
+  },
   goalCard: {
-    backgroundColor: '#111827',
     borderRadius: 12,
     padding: wp('4%'),
     marginVertical: hp('1%'),
+    borderWidth: 1,
   },
   goalHeader: {
     flexDirection: 'row',
@@ -370,25 +362,9 @@ const styles = StyleSheet.create({
   goalProgressWrapper: {
     height: 8,
     borderRadius: 6,
-    backgroundColor: '#374151',
     overflow: 'hidden',
   },
-  goalProgress: { height: '100%', backgroundColor: '#22C55E' },
-  goalPercent: {
-    marginTop: 4,
-    fontSize: wp('3%'),
-    color: '#22C55E',
-    fontWeight: '600',
-  },
-  goalsHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: hp('3%'),
-  },
-  viewMore: {
-    color: '#22C55E',
-    fontWeight: '600',
-    fontSize: wp('3.5%'),
-  },
+  goalProgress: { height: '100%' },
+  goalPercent: { marginTop: 4, fontSize: wp('3%'), fontWeight: '600' },
+  viewMore: { fontWeight: '600', fontSize: wp('3.4%') },
 });

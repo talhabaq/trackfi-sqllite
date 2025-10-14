@@ -17,7 +17,7 @@ import CustomHeader from '../../components/CustomHeader';
 import CustomTextInput from '../../components/CustomTextInput';
 import CustomButton from '../../components/CustomButton';
 
-// SVG Icons
+// Dark Theme SVG Icons
 import FoodIcon from '../../assets/svgs/food.svg';
 import CalendarIcon from '../../assets/svgs/calendar.svg';
 import MerchantIcon from '../../assets/svgs/merchant.svg';
@@ -29,6 +29,14 @@ import DownloadIcon from '../../assets/svgs/download.svg';
 import ArrowRight from '../../assets/svgs/arrow-right.svg';
 import CloseIcon from '../../assets/svgs/close.svg';
 
+// Light Theme SVG Icons
+import FoodIconLight from '../../assets/svgs/food.svg';
+import CalendarIconLight from '../../assets/svgs/calendar-light.svg';
+import MerchantIconLight from '../../assets/svgs/merchant-light.svg';
+import CardIconLight from '../../assets/svgs/card-light.svg';
+import LocationIconLight from '../../assets/svgs/location-light.svg';
+import CategoryIconLight from '../../assets/svgs/category-light.svg';
+
 const ExpenseDetail = ({ navigation }) => {
   const colors = useTheme();
   const isDark = colors.mode === 'dark';
@@ -36,6 +44,17 @@ const ExpenseDetail = ({ navigation }) => {
   const [description, setDescription] = useState('');
   const [notes, setNotes] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
+
+  // Conditionally set icons based on theme
+  const icons = {
+    calendar: isDark ? CalendarIcon : CalendarIconLight,
+    merchant: isDark ? MerchantIcon : MerchantIconLight,
+    card: isDark ? CardIcon : CardIconLight,
+    location: isDark ? LocationIcon : LocationIconLight,
+    category: isDark ? CategoryIcon : CategoryIconLight,
+  };
+
+  const FoodUsed = isDark ? FoodIcon : FoodIconLight;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -54,7 +73,7 @@ const ExpenseDetail = ({ navigation }) => {
               { backgroundColor: colors.primary + '33' },
             ]}
           >
-            <FoodIcon
+            <FoodUsed
               width={wp('8%')}
               height={wp('8%')}
               stroke={colors.primary}
@@ -100,26 +119,30 @@ const ExpenseDetail = ({ navigation }) => {
           </Text>
 
           {[
-            { label: 'Date & Time', value: '2024-02-14', Icon: CalendarIcon },
+            {
+              label: 'Date & Time',
+              value: '2024-02-14',
+              Icon: icons.calendar,
+            },
             {
               label: 'Merchant',
               value: 'Starbucks Coffee #4521',
-              Icon: MerchantIcon,
+              Icon: icons.merchant,
             },
             {
               label: 'Payment Method',
               value: 'Chase Credit Card',
-              Icon: CardIcon,
+              Icon: icons.card,
             },
             {
               label: 'Location',
               value: '123 Main Street, New York, NY',
-              Icon: LocationIcon,
+              Icon: icons.location,
             },
             {
               label: 'Category',
               value: 'Food & Dining / Coffee & Tea',
-              Icon: CategoryIcon,
+              Icon: icons.category,
             },
           ].map((item, index) => (
             <View
@@ -130,12 +153,7 @@ const ExpenseDetail = ({ navigation }) => {
               <View
                 style={[styles.iconWrapper, { borderColor: colors.primary }]}
               >
-                <item.Icon
-                  width={wp('4.5%')}
-                  height={wp('4.5%')}
-                  stroke={colors.text}
-                  fill="none"
-                />
+                <item.Icon width={wp('4.5%')} height={wp('4.5%')} fill="none" />
               </View>
 
               {/* Texts */}
@@ -157,7 +175,7 @@ const ExpenseDetail = ({ navigation }) => {
             Description & Notes
           </Text>
 
-          <Text style={[styles.inputLabel, { color: colors.secondary }]}>
+          <Text style={[styles.inputLabel, { color: colors.primary }]}>
             Description
           </Text>
           <CustomTextInput
@@ -166,7 +184,7 @@ const ExpenseDetail = ({ navigation }) => {
             placeholder="Morning coffee before work meeting"
           />
 
-          <Text style={[styles.inputLabel, { color: colors.secondary }]}>
+          <Text style={[styles.inputLabel, { color: colors.primary }]}>
             Personal Notes
           </Text>
           <CustomTextInput
@@ -225,28 +243,20 @@ const ExpenseDetail = ({ navigation }) => {
             <Text style={[styles.receiptTitle, { color: colors.text }]}>
               Receipt Available
             </Text>
-            <Text style={{ color: colors.secondary, marginBottom: hp('1%') }}>
+            <Text style={{ color: colors.primary, marginBottom: hp('1%') }}>
               Scanned Automatically Via AI
             </Text>
 
             {/* Share & Download */}
             <View style={styles.receiptActions}>
               <TouchableOpacity style={styles.actionBtn}>
-                <ShareIcon
-                  width={wp('5%')}
-                  height={wp('5%')}
-                  stroke={colors.text}
-                />
+                <ShareIcon width={wp('5%')} height={wp('5%')} />
                 <Text style={[styles.actionText, { color: colors.text }]}>
                   Share
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.actionBtn}>
-                <DownloadIcon
-                  width={wp('5%')}
-                  height={wp('5%')}
-                  stroke={colors.text}
-                />
+                <DownloadIcon width={wp('5%')} height={wp('5%')} />
                 <Text style={[styles.actionText, { color: colors.text }]}>
                   Download
                 </Text>
@@ -259,9 +269,7 @@ const ExpenseDetail = ({ navigation }) => {
         <View style={styles.buttonRow}>
           <CustomButton
             title="Edit Expense"
-            onPress={() => {
-              navigation.navigate('EditExpense');
-            }}
+            onPress={() => navigation.navigate('EditExpense')}
             style={[styles.editBtn, { backgroundColor: colors.primary }]}
             textStyle={{ color: '#fff' }}
             width={wp('42%')}
@@ -323,7 +331,9 @@ const ExpenseDetail = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: {
+    flex: 1,
+  },
   expenseCard: {
     marginHorizontal: wp('4%'),
     marginTop: hp('2%'),
@@ -382,12 +392,9 @@ const styles = StyleSheet.create({
     gap: wp('4%'),
   },
   iconWrapper: {
-    width: wp('9%'),
-    height: wp('9%'),
-    borderRadius: wp('4.5%'),
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: wp(2),
+    borderWidth: wp(0.3),
+    borderRadius: wp(2),
   },
   detailTextContainer: { flex: 1 },
   detailLabel: {

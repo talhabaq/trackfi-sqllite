@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     marginVertical: hp('1.5%'),
   }),
   text: colors => ({
-    color: colors.text,
+    color: '#FFFFFF',
     fontSize: wp('4%'),
     fontWeight: 'bold',
   }),

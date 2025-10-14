@@ -10,9 +10,12 @@ import CustomButton from '../../components/CustomButton';
 // SVGs
 import ProfileDummy from '../../assets/svgs/profile-dum.svg';
 import Edit from '../../assets/svgs/pencil.svg';
-import UserIcon from '../../assets/svgs/user.svg';
-import LocationIcon from '../../assets/svgs/location.svg';
-import BankIcon from '../../assets/svgs/bank.svg';
+import UserIconDark from '../../assets/svgs/user.svg';
+import UserIconLight from '../../assets/svgs/user-light.svg';
+import LocationIconDark from '../../assets/svgs/location.svg';
+import LocationIconLight from '../../assets/svgs/location-light.svg';
+import BankIconDark from '../../assets/svgs/bank.svg';
+import BankIconLight from '../../assets/svgs/bank-light.svg';
 import ArrowDown from '../../assets/svgs/arrow-next.svg';
 import Gallery from '../../assets/svgs/gallery.svg';
 import Camera from '../../assets/svgs/camera.svg';
@@ -49,7 +52,7 @@ const ProfileScreen = ({ navigation }) => {
       </View>
 
       {/* Option List */}
-      <View style={[styles.optionContainer, { backgroundColor: colors.card }]}>
+      <View style={styles.optionContainer}>
         {/* Personal Info */}
         <TouchableOpacity
           style={styles.optionRow}
@@ -58,7 +61,11 @@ const ProfileScreen = ({ navigation }) => {
         >
           <View style={styles.optionLeft}>
             <View style={[styles.iconBox, { borderColor: colors.primary }]}>
-              <UserIcon width={wp(5)} height={wp(5)} />
+              {colors.isDark ? (
+                <UserIconDark width={wp(5)} height={wp(5)} />
+              ) : (
+                <UserIconLight width={wp(5)} height={wp(5)} />
+              )}
             </View>
             <Text style={[styles.optionText, { color: colors.text }]}>
               Personal Information
@@ -77,7 +84,11 @@ const ProfileScreen = ({ navigation }) => {
         >
           <View style={styles.optionLeft}>
             <View style={[styles.iconBox, { borderColor: colors.primary }]}>
-              <LocationIcon width={wp(5)} height={wp(5)} />
+              {colors.isDark ? (
+                <LocationIconDark width={wp(5)} height={wp(5)} />
+              ) : (
+                <LocationIconLight width={wp(5)} height={wp(5)} />
+              )}
             </View>
             <Text style={[styles.optionText, { color: colors.text }]}>
               Choose Your Country
@@ -96,7 +107,11 @@ const ProfileScreen = ({ navigation }) => {
         >
           <View style={styles.optionLeft}>
             <View style={[styles.iconBox, { borderColor: colors.primary }]}>
-              <BankIcon width={wp(5)} height={wp(5)} />
+              {colors.isDark ? (
+                <BankIconDark width={wp(5)} height={wp(5)} />
+              ) : (
+                <BankIconLight width={wp(5)} height={wp(5)} />
+              )}
             </View>
             <Text style={[styles.optionText, { color: colors.text }]}>
               Choose Your Bank
@@ -130,11 +145,9 @@ const ProfileScreen = ({ navigation }) => {
             >
               <Close width={wp(5)} height={wp(5)} />
             </TouchableOpacity>
-
             <Text style={[styles.modalTitle, { color: colors.text }]}>
               Upload Photo
             </Text>
-
             <View style={styles.uploadOptions}>
               <TouchableOpacity style={styles.option}>
                 <Gallery width={wp(10)} height={wp(10)} />
@@ -142,7 +155,6 @@ const ProfileScreen = ({ navigation }) => {
                   Gallery
                 </Text>
               </TouchableOpacity>
-
               <TouchableOpacity style={styles.option}>
                 <Camera width={wp(10)} height={wp(10)} />
                 <Text style={[styles.optionLabel, { color: colors.text }]}>
@@ -154,13 +166,11 @@ const ProfileScreen = ({ navigation }) => {
         </View>
       </Modal>
 
-      {/* Country Modal */}
+      {/* Modals */}
       <SelectCountryModal
         visible={isCountryModalVisible}
         onClose={() => setCountryModalVisible(false)}
       />
-
-      {/* Bank Modal */}
       <ConnectBankModal
         visible={isBankModalVisible}
         onClose={() => setBankModalVisible(false)}
@@ -230,7 +240,7 @@ const styles = StyleSheet.create({
     width: wp(9),
     height: wp(9),
     borderWidth: 1,
-    borderRadius: wp(9) / 2,
+    borderRadius: wp(2),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -243,15 +253,14 @@ const styles = StyleSheet.create({
 
   divider: {
     height: 1,
-    width: '88%',
-    alignSelf: 'flex-end',
-    opacity: 0.4,
+    width: wp(90),
+    alignSelf: 'center',
   },
 
   nextBtn: {
     width: wp(90),
     alignSelf: 'center',
-    marginTop: hp(4),
+    marginTop: hp(20),
   },
 
   modalOverlay: {

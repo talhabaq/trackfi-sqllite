@@ -21,6 +21,7 @@ import CalendarIcon from '../../assets/svgs/calendar.svg';
 import DropDownIcon from '../../assets/svgs/grey-down.svg';
 import TickIcon from '../../assets/svgs/tick.svg';
 import CrossDark from '../../assets/svgs/close.svg';
+import CrossLight from '../../assets/svgs/close.svg';
 
 const PersonalInfo = ({ navigation }) => {
   const colors = useTheme();

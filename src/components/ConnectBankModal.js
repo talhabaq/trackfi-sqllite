@@ -18,10 +18,13 @@ import { useTheme } from '../theme/ThemeProvider';
 import CustomButton from '../components/CustomButton';
 
 // SVGs
-import GlobeIcon from '../assets/svgs/globe.svg';
+import BankIconDark from '../assets/svgs/bank.svg';
+import BankIconLight from '../assets/svgs/bank-light.svg';
 import CloseIcon from '../assets/svgs/close.svg';
 import TickIcon from '../assets/svgs/tick.svg';
 import CheckCircle from '../assets/svgs/check-circle.svg';
+import CheckboxChecked from '../assets/svgs/checkbox-checked.svg';
+import CheckboxUnchecked from '../assets/svgs/checkbox-unchecked.svg';
 
 const banks = ['Meezan Bank', 'Faisal Bank', 'HBL', 'Bank Al Habib'];
 
@@ -31,6 +34,7 @@ const ConnectBankModal = ({ visible, onClose }) => {
   const [selectedBank, setSelectedBank] = useState('HBL');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [autoSync, setAutoSync] = useState(false);
 
   const handleConnect = () => {
     setStep(3);
@@ -39,6 +43,7 @@ const ConnectBankModal = ({ visible, onClose }) => {
       setStep(1);
       setUsername('');
       setPassword('');
+      setAutoSync(false);
     }, 2000);
   };
 
@@ -52,7 +57,18 @@ const ConnectBankModal = ({ visible, onClose }) => {
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <GlobeIcon width={wp('5%')} height={wp('5%')} />
+              <View
+                style={[
+                  styles.bankIconContainer,
+                  { borderColor: colors.primary },
+                ]}
+              >
+                {colors.isDark ? (
+                  <BankIconDark width={wp('5%')} height={wp('5%')} />
+                ) : (
+                  <BankIconLight width={wp('5%')} height={wp('5%')} />
+                )}
+              </View>
               <Text style={[styles.title, { color: colors.text }]}>
                 {step === 1
                   ? 'Select Bank'
@@ -152,14 +168,28 @@ const ConnectBankModal = ({ visible, onClose }) => {
                 ]}
               />
 
-              <View style={styles.checkboxRow}>
-                <View
-                  style={[styles.checkbox, { borderColor: colors.border }]}
-                />
+              {/* Checkbox Row */}
+              <TouchableOpacity
+                style={styles.checkboxRow}
+                onPress={() => setAutoSync(!autoSync)}
+              >
+                {autoSync ? (
+                  <CheckboxChecked
+                    width={wp('5%')}
+                    height={wp('5%')}
+                    color={colors.primary}
+                  />
+                ) : (
+                  <CheckboxUnchecked
+                    width={wp('5%')}
+                    height={wp('5%')}
+                    color={colors.border}
+                  />
+                )}
                 <Text style={[styles.checkboxLabel, { color: colors.text }]}>
                   Enable Auto-Sync Transactions
                 </Text>
-              </View>
+              </TouchableOpacity>
 
               <CustomButton
                 title="Connect"
@@ -263,12 +293,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: hp('2%'),
-  },
-  checkbox: {
-    width: wp('4.5%'),
-    height: wp('4.5%'),
-    borderWidth: 1,
-    marginRight: wp('2%'),
+    gap: wp('2%'),
   },
   checkboxLabel: {
     fontSize: wp('3.6%'),
@@ -292,6 +317,11 @@ const styles = StyleSheet.create({
     fontSize: wp('3.5%'),
     marginTop: hp('0.5%'),
     textAlign: 'center',
+  },
+  bankIconContainer: {
+    padding: wp(2),
+    borderWidth: wp(0.3),
+    borderRadius: wp(2),
   },
 });
 

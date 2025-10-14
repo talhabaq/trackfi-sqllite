@@ -18,23 +18,39 @@ import CustomHeader from '../../components/CustomHeader';
 import SelectCountryModal from '../../components/SelectCountryModal';
 import ConnectBankModal from '../../components/ConnectBankModal';
 
-// SVGs
+// SVGs (Dark)
 import ProfileDummy from '../../assets/svgs/profile-dummy.svg';
 import PencilIcon from '../../assets/svgs/pencil.svg';
-import MailIcon from '../../assets/svgs/mail.svg';
-import FingerPrintIcon from '../../assets/svgs/fingerprint.svg';
-import GlobeIcon from '../../assets/svgs/globe.svg';
-import CurrencyIcon from '../../assets/svgs/currency.svg';
-import BankIcon from '../../assets/svgs/bank.svg';
-import UserIcon from '../../assets/svgs/user.svg';
-import NextIcon from '../../assets/svgs/next.svg';
-import ImportIcon from '../../assets/svgs/import.svg';
-import SupportIcon from '../../assets/svgs/support.svg';
-import UpdateIcon from '../../assets/svgs/update.svg';
-import DarkIcon from '../../assets/svgs/dark.svg';
-import BellIcon from '../../assets/svgs/bell.svg';
-import LogoutIcon from '../../assets/svgs/logout.svg';
-import DeleteIcon from '../../assets/svgs/delete.svg';
+import MailDark from '../../assets/svgs/mail.svg';
+import FingerDark from '../../assets/svgs/fingerprint.svg';
+import GlobeDark from '../../assets/svgs/globe.svg';
+import CurrencyDark from '../../assets/svgs/currency.svg';
+import BankDark from '../../assets/svgs/bank.svg';
+import UserDark from '../../assets/svgs/user.svg';
+import NextDark from '../../assets/svgs/next.svg';
+import ImportDark from '../../assets/svgs/import.svg';
+import SupportDark from '../../assets/svgs/support.svg';
+import UpdateDark from '../../assets/svgs/update.svg';
+import DarkModeDark from '../../assets/svgs/dark.svg';
+import BellDark from '../../assets/svgs/bell.svg';
+import LogoutDark from '../../assets/svgs/logout.svg';
+import DeleteDark from '../../assets/svgs/delete.svg';
+
+// SVGs (Light)
+import MailLight from '../../assets/svgs/mail.svg';
+import FingerLight from '../../assets/svgs/fingerprint-light.svg';
+import GlobeLight from '../../assets/svgs/globe-light.svg';
+import CurrencyLight from '../../assets/svgs/currency-light.svg';
+import BankLight from '../../assets/svgs/bank-light.svg';
+import UserLight from '../../assets/svgs/user-light.svg';
+import NextLight from '../../assets/svgs/next.svg';
+import ImportLight from '../../assets/svgs/import-light.svg';
+import SupportLight from '../../assets/svgs/support-light.svg';
+import UpdateLight from '../../assets/svgs/update-light.svg';
+import DarkModeLight from '../../assets/svgs/dark-light.svg';
+import BellLight from '../../assets/svgs/bell-light.svg';
+import LogoutLight from '../../assets/svgs/logout.svg';
+import DeleteLight from '../../assets/svgs/delete.svg';
 
 const SettingsScreen = ({ navigation }) => {
   const { isDark, toggleTheme, ...colors } = useTheme();
@@ -42,6 +58,24 @@ const SettingsScreen = ({ navigation }) => {
   const [bankModalVisible, setBankModalVisible] = useState(false);
   const [countryModalVisible, setCountryModalVisible] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState('Pakistan');
+
+  // Unified icons based on theme
+  const Icons = {
+    Mail: isDark ? MailDark : MailLight,
+    Finger: isDark ? FingerDark : FingerLight,
+    Globe: isDark ? GlobeDark : GlobeLight,
+    Currency: isDark ? CurrencyDark : CurrencyLight,
+    Bank: isDark ? BankDark : BankLight,
+    User: isDark ? UserDark : UserLight,
+    Next: isDark ? NextDark : NextLight,
+    Import: isDark ? ImportDark : ImportLight,
+    Support: isDark ? SupportDark : SupportLight,
+    Update: isDark ? UpdateDark : UpdateLight,
+    DarkMode: isDark ? DarkModeDark : DarkModeLight,
+    Bell: isDark ? BellDark : BellLight,
+    Logout: isDark ? LogoutDark : LogoutLight,
+    Delete: isDark ? DeleteDark : DeleteLight,
+  };
 
   return (
     <ScrollView
@@ -73,13 +107,13 @@ const SettingsScreen = ({ navigation }) => {
         >
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.card }]}>
-              <UserIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.User width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.profileSettingText, { color: colors.text }]}>
               Profile Setting
             </Text>
           </View>
-          <NextIcon width={wp('4%')} height={wp('4%')} />
+          <Icons.Next width={wp('4%')} height={wp('4%')} />
         </TouchableOpacity>
       </View>
 
@@ -92,7 +126,7 @@ const SettingsScreen = ({ navigation }) => {
         onPress={() => navigation.navigate('AIEmailTracking')}
       >
         <View style={[styles.iconWrapper, { borderColor: colors.text }]}>
-          <MailIcon width={wp('5%')} height={wp('5%')} />
+          <Icons.Mail width={wp('5%')} height={wp('5%')} />
         </View>
         <View style={{ marginLeft: wp('3%'), flex: 1 }}>
           <Text style={[styles.trackingTitle, { color: colors.text }]}>
@@ -102,7 +136,7 @@ const SettingsScreen = ({ navigation }) => {
             Forward receipt emails to automatically add expenses to your account
           </Text>
         </View>
-        <NextIcon width={wp('4%')} height={wp('4%')} />
+        <Icons.Next width={wp('4%')} height={wp('4%')} />
       </TouchableOpacity>
 
       {/* Expense Settings */}
@@ -113,7 +147,7 @@ const SettingsScreen = ({ navigation }) => {
         <View style={styles.listItem}>
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <FingerPrintIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.Finger width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Touch ID Login
@@ -128,19 +162,19 @@ const SettingsScreen = ({ navigation }) => {
         >
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <GlobeIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.Globe width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Country
             </Text>
           </View>
-          <NextIcon width={wp('4%')} height={wp('4%')} />
+          <Icons.Next width={wp('4%')} height={wp('4%')} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.listItem}>
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <CurrencyIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.Currency width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Currency
@@ -157,13 +191,13 @@ const SettingsScreen = ({ navigation }) => {
         >
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <BankIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.Bank width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Select Your Banks
             </Text>
           </View>
-          <NextIcon width={wp('4%')} height={wp('4%')} />
+          <Icons.Next width={wp('4%')} height={wp('4%')} />
         </TouchableOpacity>
       </View>
 
@@ -175,37 +209,37 @@ const SettingsScreen = ({ navigation }) => {
         <TouchableOpacity style={styles.listItem}>
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <ImportIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.Import width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Import Expenses
             </Text>
           </View>
-          <NextIcon width={wp('4%')} height={wp('4%')} />
+          <Icons.Next width={wp('4%')} height={wp('4%')} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.listItem}>
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <SupportIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.Support width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Support & Feedback
             </Text>
           </View>
-          <NextIcon width={wp('4%')} height={wp('4%')} />
+          <Icons.Next width={wp('4%')} height={wp('4%')} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.listItem}>
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <UpdateIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.Update width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Check for updates
             </Text>
           </View>
-          <NextIcon width={wp('4%')} height={wp('4%')} />
+          <Icons.Next width={wp('4%')} height={wp('4%')} />
         </TouchableOpacity>
       </View>
 
@@ -217,7 +251,7 @@ const SettingsScreen = ({ navigation }) => {
         <View style={styles.listItem}>
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <DarkIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.DarkMode width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Dark Mode
@@ -233,7 +267,7 @@ const SettingsScreen = ({ navigation }) => {
         <View style={styles.listItem}>
           <View style={styles.row}>
             <View style={[styles.iconWrapper, { borderColor: colors.primary }]}>
-              <BellIcon width={wp('5%')} height={wp('5%')} />
+              <Icons.Bell width={wp('5%')} height={wp('5%')} />
             </View>
             <Text style={[styles.listText, { color: colors.text }]}>
               Alerts and Reminders
@@ -247,31 +281,59 @@ const SettingsScreen = ({ navigation }) => {
         </View>
       </View>
 
-      {/* Delete Account */}
+      {/* Redesigned Delete Account */}
       <TouchableOpacity
-        style={[styles.deleteCard, { backgroundColor: colors.danger }]}
+        style={[
+          styles.deleteCardContainer,
+          {
+            backgroundColor: isDark ? '#2B1A1A' : '#FFEAEA',
+            borderColor: isDark ? '#FF4D4D' : '#FFB3B3',
+          },
+        ]}
       >
-        <View style={styles.row}>
-          <DeleteIcon width={wp('6%')} height={wp('6%')} />
+        <View style={styles.deleteRow}>
+          <Icons.Delete width={wp('5.5%')} height={wp('5.5%')} />
           <View style={{ marginLeft: wp('3%') }}>
-            <Text style={styles.deleteTitle}>Delete Account</Text>
-            <Text style={styles.deleteDesc}>
+            <Text
+              style={[
+                styles.deleteTitleText,
+                { color: isDark ? '#FF6B6B' : '#E60000' },
+              ]}
+            >
+              Delete Account
+            </Text>
+            <Text
+              style={[
+                styles.deleteDescription,
+                { color: isDark ? '#FFB3B3' : '#A10000' },
+              ]}
+            >
               Permanently remove your account and all data
             </Text>
           </View>
         </View>
-        <NextIcon width={wp('4%')} height={wp('4%')} />
+        <Icons.Next width={wp('4%')} height={wp('4%')} />
       </TouchableOpacity>
 
-      {/* Logout */}
+      {/* Redesigned Logout */}
       <TouchableOpacity
-        style={[styles.logoutCard, { backgroundColor: colors.secondary }]}
+        style={[
+          styles.logoutContainer,
+          { backgroundColor: isDark ? '#1E1E1E' : '#EAF9EE' },
+        ]}
       >
-        <LogoutIcon width={wp('6%')} height={wp('6%')} />
-        <Text style={[styles.logoutText, { color: colors.text }]}>Logout</Text>
+        <Icons.Logout width={wp('5.5%')} height={wp('5.5%')} />
+        <Text
+          style={[
+            styles.logoutLabel,
+            { color: isDark ? '#FFFFFF' : '#000000' },
+          ]}
+        >
+          Logout
+        </Text>
       </TouchableOpacity>
 
-      {/* Country Modal */}
+      {/* Modals */}
       <SelectCountryModal
         visible={countryModalVisible}
         selectedCountry={selectedCountry}
@@ -282,7 +344,6 @@ const SettingsScreen = ({ navigation }) => {
         }}
       />
 
-      {/* Bank Modal */}
       <ConnectBankModal
         visible={bankModalVisible}
         onClose={() => setBankModalVisible(false)}
@@ -357,24 +418,32 @@ const styles = StyleSheet.create({
   },
   listText: { fontSize: wp('3.8%') },
   listValue: { fontSize: wp('3.8%') },
-  deleteCard: {
+
+  // ✅ Redesigned Delete Card
+  deleteCardContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderRadius: wp('3%'),
     padding: wp('4%'),
+    borderWidth: 1,
     marginBottom: hp('2%'),
   },
-  deleteTitle: { color: '#fff', fontSize: wp('4%'), fontWeight: '600' },
-  deleteDesc: { color: '#fff', fontSize: wp('3%') },
-  logoutCard: {
+  deleteRow: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  deleteTitleText: { fontSize: wp('4%'), fontWeight: '600' },
+  deleteDescription: { fontSize: wp('3%'), marginTop: wp('1%') },
+
+  // ✅ Redesigned Logout
+  logoutContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     padding: wp('4%'),
     borderRadius: wp('3%'),
+    marginBottom: hp('5%'),
+    gap: wp('2%'),
   },
-  logoutText: { fontSize: wp('4%'), marginLeft: wp('2%') },
+  logoutLabel: { fontSize: wp('4%'), fontWeight: '500' },
 });
 
 export default SettingsScreen;

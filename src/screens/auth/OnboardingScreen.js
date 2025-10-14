@@ -70,12 +70,8 @@ const OnboardingScreen = ({ navigation }) => {
       style={[styles.slide, { width: HEADER_WIDTH, height: HEADER_HEIGHT }]}
     >
       <View style={styles.textContainer}>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>
-          {item.title}
-        </Text>
-        <Text style={[styles.headerSubtitle, { color: colors.text }]}>
-          {item.subtitle}
-        </Text>
+        <Text style={styles.headerTitle}>{item.title}</Text>
+        <Text style={styles.headerSubtitle}>{item.subtitle}</Text>
       </View>
       <View style={styles.imageWrapper}>
         <Image
@@ -191,12 +187,14 @@ const styles = StyleSheet.create({
     fontSize: wp('6%'),
     fontWeight: '700',
     textAlign: 'center',
+    color: '#FFFFFF',
   },
   headerSubtitle: {
     fontSize: wp('3.6%'),
     textAlign: 'center',
     marginTop: hp('1%'),
     lineHeight: hp('3.8%'),
+    color: '#FFFFFF',
   },
   imageWrapper: {
     width: '100%',

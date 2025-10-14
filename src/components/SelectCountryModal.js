@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,8 @@ import {
 import { useTheme } from '../theme/ThemeProvider';
 
 // SVGs
-import GlobeIcon from '../assets/svgs/globe.svg';
+import GlobeIconDark from '../assets/svgs/globe.svg';
+import GlobeIconLight from '../assets/svgs/globe-light.svg';
 import CloseIcon from '../assets/svgs/close.svg';
 import TickIcon from '../assets/svgs/tick.svg';
 
@@ -35,11 +36,22 @@ const SelectCountryModal = ({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <GlobeIcon width={wp('5%')} height={wp('5%')} />
+              {/* 🌍 Globe inside bordered circle */}
+              <View
+                style={[styles.globeContainer, { borderColor: colors.primary }]}
+              >
+                {colors.isDark ? (
+                  <GlobeIconDark width={wp('5%')} height={wp('5%')} />
+                ) : (
+                  <GlobeIconLight width={wp('5%')} height={wp('5%')} />
+                )}
+              </View>
+
               <Text style={[styles.title, { color: colors.text }]}>
                 Select Country
               </Text>
             </View>
+
             <TouchableOpacity onPress={onClose}>
               <CloseIcon width={wp('5%')} height={wp('5%')} />
             </TouchableOpacity>
@@ -96,15 +108,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: hp('2%'),
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: wp('2%') },
-  title: { fontSize: wp('4.5%'), fontWeight: '600' },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: wp('2%'),
+  },
+  globeContainer: {
+    padding: wp(2),
+    borderWidth: wp(0.3),
+    borderRadius: wp(2),
+  },
+  title: {
+    fontSize: wp('4.5%'),
+    fontWeight: '600',
+  },
   countryItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: hp('2%'),
   },
-  countryText: { fontSize: wp('4%') },
+  countryText: {
+    fontSize: wp('4%'),
+  },
   separator: {
     borderBottomWidth: 1,
     opacity: 0.3,
