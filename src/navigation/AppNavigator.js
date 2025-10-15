@@ -11,6 +11,7 @@ import Analytics from '../screens/dashboard/Analytics';
 import GoalsScreen from '../screens/dashboard/GoalsScreen';
 import ProfileSetting from '../screens/dashboard/ProfileSetting';
 import AIEmailTracking from '../screens/dashboard/AIEmailTracking';
+import ExpenseScreen from '../screens/dashboard/ExpenseScreen';
 const Stack = createStackNavigator();
 
 const AppNavigator = () => {
@@ -25,7 +26,9 @@ const AppNavigator = () => {
           animation: 'fade',
         }}
       />
+
       <Stack.Screen name="ExpenseDetail" component={ExpenseDetail} />
+      <Stack.Screen name="ExpenseScreen" component={ExpenseScreen} />
       <Stack.Screen name="EditExpense" component={EditExpense} />
       <Stack.Screen name="AddGoal" component={AddGoal} />
       <Stack.Screen name="ManualExpense" component={ManualExpense} />
