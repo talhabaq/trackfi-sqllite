@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
   TextInput,
   Modal,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -17,17 +19,19 @@ import CustomHeader from '../../components/CustomHeader';
 import CustomTextInput from '../../components/CustomTextInput';
 import CustomButton from '../../components/CustomButton';
 
+// SQLite helper
+import { updateExpense } from '../../utils/database';
+
+// icons
 import FoodIcon from '../../assets/svgs/food.svg';
 import TransportIcon from '../../assets/svgs/transport.svg';
 import ShoppingIcon from '../../assets/svgs/shopping.svg';
 import EntertainmentIcon from '../../assets/svgs/entertainment.svg';
 import BillsIcon from '../../assets/svgs/bills.svg';
 import HealthcareIcon from '../../assets/svgs/health.svg';
-
 import CardIcon from '../../assets/svgs/card.svg';
 import BankIcon from '../../assets/svgs/bank.svg';
 import CashIcon from '../../assets/svgs/bills.svg';
-
 import SuccessIcon from '../../assets/svgs/success.svg';
 
 const categories = [
@@ -55,59 +59,116 @@ const paymentMethods = [
   { key: 'cash', title: 'Cash', subtitle: 'Cash', icon: CashIcon },
 ];
 
-const EditExpense = ({ navigation }) => {
+const EditExpense = ({ navigation, route }) => {
   const colors = useTheme();
+  const { expense } = route.params || {};
+
+  const [amount, setAmount] = useState('');
+  const [title, setTitle] = useState('');
+  const [merchant, setMerchant] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedPayment, setSelectedPayment] = useState(null);
-  const [description, setDescription] = useState('Morning coffee');
-  const [location, setLocation] = useState('123, Main Street New York');
-  const [subcategories, setSubcategories] = useState([
-    'Work',
-    'Morning',
-    'Coffee',
-  ]);
+  const [description, setDescription] = useState('');
+  const [location, setLocation] = useState('');
+  const [subcategories, setSubcategories] = useState([]);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+  useEffect(() => {
+    if (expense) {
+      setAmount(expense.amount?.toString() || '');
+      setTitle(expense.title || '');
+      setMerchant(expense.merchant || '');
+      setDate(expense.date || '');
+      setTime(expense.time || '');
+      setSelectedCategory(expense.category || '');
+      setSelectedPayment(expense.payment_method || '');
+      setDescription(expense.description || '');
+      setLocation(expense.location || '');
+      setSubcategories(expense.subcategories || []);
+    }
+  }, [expense]);
 
   const removeTag = tag =>
     setSubcategories(subcategories.filter(item => item !== tag));
-  const handleSaveExpense = () => setShowSuccessModal(true);
+
+  const handleSaveExpense = async () => {
+    const updatedExpense = {
+      id: expense.id,
+      amount: parseFloat(amount) || 0,
+      title,
+      merchant,
+      date,
+      time,
+      category: selectedCategory,
+      payment_method: selectedPayment,
+      description,
+      location,
+      subcategories,
+      receipt_uri: expense.receipt_uri || null,
+    };
+
+    console.log('🧾 Updating Expense:', updatedExpense); // optional debug
+
+    await updateExpense(updatedExpense.id, updatedExpense); // ✅ FIXED
+    setShowSuccessModal(true);
+  };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? hp('2%') : 0}
+    >
       <CustomHeader
         title="Edit Expense"
         onBackPress={() => navigation.goBack()}
       />
 
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingHorizontal: wp('4%'),
-          paddingBottom: hp('4%'),
+          paddingBottom: hp('5%'),
         }}
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.amountBox, { borderColor: colors.border }]}>
-          <Text style={[styles.amountText, { color: colors.text }]}>
-            $ 4.50
-          </Text>
+          <TextInput
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="numeric"
+            style={[styles.amountText, { color: colors.text }]}
+            placeholder="$ 0.00"
+            placeholderTextColor={colors.text + '60'}
+          />
         </View>
 
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Basic Information
         </Text>
-        <CustomTextInput placeholder="Expense Title" />
-        <CustomTextInput placeholder="Merchant / Store" />
+        <CustomTextInput
+          value={title}
+          onChangeText={setTitle}
+          placeholder="Expense Title"
+        />
+        <CustomTextInput
+          value={merchant}
+          onChangeText={setMerchant}
+          placeholder="Merchant / Store"
+        />
 
         <View style={styles.row}>
           <TouchableOpacity
             style={[styles.dateTimeBox, { borderColor: colors.border }]}
           >
-            <Text style={{ color: colors.text }}>11/09/2024</Text>
+            <Text style={{ color: colors.text }}>{date || 'Select Date'}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.dateTimeBox, { borderColor: colors.border }]}
           >
-            <Text style={{ color: colors.text }}>8:30 PM</Text>
+            <Text style={{ color: colors.text }}>{time || 'Select Time'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -190,6 +251,7 @@ const EditExpense = ({ navigation }) => {
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Additional Details
         </Text>
+
         <Text style={[styles.label, { color: colors.text }]}>Description</Text>
         <TextInput
           style={[
@@ -252,6 +314,7 @@ const EditExpense = ({ navigation }) => {
         </View>
       </ScrollView>
 
+      {/* Success Modal */}
       <Modal
         transparent
         visible={showSuccessModal}
@@ -261,15 +324,15 @@ const EditExpense = ({ navigation }) => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <SuccessIcon width={wp('15%')} height={wp('15%')} />
-            <Text style={styles.modalTitle}>Expense Saved</Text>
+            <Text style={styles.modalTitle}>Expense Updated</Text>
             <Text style={styles.modalSubtitle}>
-              Your expense has been saved successfully
+              Your expense has been updated successfully
             </Text>
             <CustomButton
               title="View Expense"
               onPress={() => {
                 setShowSuccessModal(false);
-                navigation.navigate('ExpenseDetail');
+                navigation.navigate('ExpenseDetail', { expenseId: expense.id });
               }}
               width="100%"
               style={{ marginTop: hp('2%') }}
@@ -285,7 +348,7 @@ const EditExpense = ({ navigation }) => {
           </View>
         </View>
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
   Modal,
+  Alert,
 } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -16,6 +17,9 @@ import { useTheme } from '../../theme/ThemeProvider';
 import CustomHeader from '../../components/CustomHeader';
 import CustomTextInput from '../../components/CustomTextInput';
 import CustomButton from '../../components/CustomButton';
+
+// SQLite helpers
+import { getExpenseById, deleteExpense } from '../../utils/database';
 
 // Dark Theme SVG Icons
 import FoodIcon from '../../assets/svgs/food.svg';
@@ -37,15 +41,14 @@ import CardIconLight from '../../assets/svgs/card-light.svg';
 import LocationIconLight from '../../assets/svgs/location-light.svg';
 import CategoryIconLight from '../../assets/svgs/category-light.svg';
 
-const ExpenseDetail = ({ navigation }) => {
+const ExpenseDetail = ({ navigation, route }) => {
   const colors = useTheme();
   const isDark = colors.mode === 'dark';
+  const { expenseId } = route.params || {};
 
-  const [description, setDescription] = useState('');
-  const [notes, setNotes] = useState('');
+  const [expense, setExpense] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  // Conditionally set icons based on theme
   const icons = {
     calendar: isDark ? CalendarIcon : CalendarIconLight,
     merchant: isDark ? MerchantIcon : MerchantIconLight,
@@ -56,9 +59,43 @@ const ExpenseDetail = ({ navigation }) => {
 
   const FoodUsed = isDark ? FoodIcon : FoodIconLight;
 
+  // ✅ Fetch Expense from DB dynamically
+  useEffect(() => {
+    const fetchExpense = async () => {
+      const data = await getExpenseById(expenseId);
+      if (data) setExpense(data);
+    };
+    fetchExpense();
+  }, [expenseId]);
+
+  const handleDelete = async () => {
+    if (!expenseId) return;
+    await deleteExpense(expenseId);
+    navigation.goBack();
+  };
+
+  // ⏳ Loading UI
+  if (!expense) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: colors.background,
+            justifyContent: 'center',
+            alignItems: 'center',
+          },
+        ]}
+      >
+        <Text style={{ color: colors.text, fontSize: wp('4%') }}>
+          Loading expense details...
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
       <CustomHeader
         title="Expense Detail"
         onBackPress={() => navigation.goBack()}
@@ -81,23 +118,20 @@ const ExpenseDetail = ({ navigation }) => {
             />
           </View>
 
-          <Text style={[styles.amount, { color: colors.text }]}>-${4.5}</Text>
-          <Text
-            style={[
-              styles.merchant,
-              { color: isDark ? colors.secondary : colors.text },
-            ]}
-          >
-            Starbucks Coffee
+          <Text style={[styles.amount, { color: colors.text }]}>
+            ${parseFloat(expense.amount || 0).toFixed(2)}
           </Text>
 
-          {/* Tags */}
+          <Text style={[styles.merchant, { color: colors.text }]}>
+            {expense.merchant || 'Unknown Merchant'}
+          </Text>
+
           <View style={styles.tagContainer}>
             <View
               style={[styles.tag, { backgroundColor: colors.secondary + '33' }]}
             >
               <Text style={[styles.tagText, { color: colors.text }]}>
-                Food & Dining
+                {expense.category || 'Uncategorized'}
               </Text>
             </View>
             <View
@@ -121,27 +155,28 @@ const ExpenseDetail = ({ navigation }) => {
           {[
             {
               label: 'Date & Time',
-              value: '2024-02-14',
+              value:
+                `${expense.date || ''} ${expense.time || ''}`.trim() || 'N/A',
               Icon: icons.calendar,
             },
             {
               label: 'Merchant',
-              value: 'Starbucks Coffee #4521',
+              value: expense.merchant || 'N/A',
               Icon: icons.merchant,
             },
             {
               label: 'Payment Method',
-              value: 'Chase Credit Card',
+              value: expense.payment_method || 'N/A',
               Icon: icons.card,
             },
             {
               label: 'Location',
-              value: '123 Main Street, New York, NY',
+              value: expense.location || 'N/A',
               Icon: icons.location,
             },
             {
               label: 'Category',
-              value: 'Food & Dining / Coffee & Tea',
+              value: expense.category || 'N/A',
               Icon: icons.category,
             },
           ].map((item, index) => (
@@ -149,14 +184,12 @@ const ExpenseDetail = ({ navigation }) => {
               key={index}
               style={[styles.detailItem, { borderBottomColor: colors.border }]}
             >
-              {/* Icon Wrapper */}
               <View
                 style={[styles.iconWrapper, { borderColor: colors.primary }]}
               >
                 <item.Icon width={wp('4.5%')} height={wp('4.5%')} fill="none" />
               </View>
 
-              {/* Texts */}
               <View style={styles.detailTextContainer}>
                 <Text style={[styles.detailLabel, { color: colors.primary }]}>
                   {item.label}
@@ -169,7 +202,7 @@ const ExpenseDetail = ({ navigation }) => {
           ))}
         </View>
 
-        {/* Description & Notes Section */}
+        {/* Description & Notes */}
         <View style={[styles.notesContainer, { backgroundColor: colors.card }]}>
           <Text style={[styles.detailsTitle, { color: colors.text }]}>
             Description & Notes
@@ -179,97 +212,89 @@ const ExpenseDetail = ({ navigation }) => {
             Description
           </Text>
           <CustomTextInput
-            value={description}
-            onChangeText={setDescription}
-            placeholder="Morning coffee before work meeting"
+            value={expense.description || ''}
+            editable={false}
+            placeholder="No description added"
           />
 
           <Text style={[styles.inputLabel, { color: colors.primary }]}>
             Personal Notes
           </Text>
           <CustomTextInput
-            value={notes}
-            onChangeText={setNotes}
-            placeholder="123, Main Street New York"
+            value={
+              Array.isArray(expense.subcategories)
+                ? expense.subcategories.join(', ')
+                : ''
+            }
+            editable={false}
+            placeholder="No personal notes"
           />
         </View>
 
-        {/* Tags Section */}
-        <View style={styles.tagsWrapper}>
-          {['# Work', '# Morning', '# Coffee'].map((tag, index) => (
-            <View
-              key={index}
-              style={[styles.tag, { backgroundColor: colors.secondary + '33' }]}
-            >
-              <Text style={[styles.tagText, { color: colors.text }]}>
-                {tag}
+        {/* Receipt Section */}
+        {expense.receipt_uri ? (
+          <>
+            <View style={styles.receiptHeaderRow}>
+              <Text style={[styles.detailsTitle, { color: colors.text }]}>
+                Receipt
               </Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Receipt Section Header */}
-        <View style={styles.receiptHeaderRow}>
-          <Text style={[styles.detailsTitle, { color: colors.text }]}>
-            Receipt
-          </Text>
-          <TouchableOpacity
-            style={styles.viewFullRow}
-            onPress={() => setModalVisible(true)}
-          >
-            <Text style={[styles.viewFullText, { color: colors.border }]}>
-              View Full
-            </Text>
-            <ArrowRight
-              width={wp('4%')}
-              height={wp('4%')}
-              stroke={colors.primary}
-            />
-          </TouchableOpacity>
-        </View>
-
-        {/* Receipt Card */}
-        <View
-          style={[
-            styles.receiptContainer,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <Image
-            source={require('../../assets/images/receipt.png')}
-            style={styles.receiptImage}
-          />
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.receiptTitle, { color: colors.text }]}>
-              Receipt Available
-            </Text>
-            <Text style={{ color: colors.primary, marginBottom: hp('1%') }}>
-              Scanned Automatically Via AI
-            </Text>
-
-            {/* Share & Download */}
-            <View style={styles.receiptActions}>
-              <TouchableOpacity style={styles.actionBtn}>
-                <ShareIcon width={wp('5%')} height={wp('5%')} />
-                <Text style={[styles.actionText, { color: colors.text }]}>
-                  Share
+              <TouchableOpacity
+                style={styles.viewFullRow}
+                onPress={() => setModalVisible(true)}
+              >
+                <Text style={[styles.viewFullText, { color: colors.border }]}>
+                  View Full
                 </Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.actionBtn}>
-                <DownloadIcon width={wp('5%')} height={wp('5%')} />
-                <Text style={[styles.actionText, { color: colors.text }]}>
-                  Download
-                </Text>
+                <ArrowRight
+                  width={wp('4%')}
+                  height={wp('4%')}
+                  stroke={colors.primary}
+                />
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+
+            <View
+              style={[
+                styles.receiptContainer,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+            >
+              <Image
+                source={{ uri: expense.receipt_uri }}
+                style={styles.receiptImage}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.receiptTitle, { color: colors.text }]}>
+                  Receipt Available
+                </Text>
+                <Text style={{ color: colors.primary, marginBottom: hp('1%') }}>
+                  Uploaded by user
+                </Text>
+
+                <View style={styles.receiptActions}>
+                  <TouchableOpacity style={styles.actionBtn}>
+                    <ShareIcon width={wp('5%')} height={wp('5%')} />
+                    <Text style={[styles.actionText, { color: colors.text }]}>
+                      Share
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.actionBtn}>
+                    <DownloadIcon width={wp('5%')} height={wp('5%')} />
+                    <Text style={[styles.actionText, { color: colors.text }]}>
+                      Download
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </>
+        ) : null}
 
         {/* Buttons */}
         <View style={styles.buttonRow}>
           <CustomButton
             title="Edit Expense"
-            onPress={() => navigation.navigate('EditExpense')}
+            onPress={() => navigation.navigate('EditExpense', { expense })}
             style={[styles.editBtn, { backgroundColor: colors.primary }]}
             textStyle={{ color: '#fff' }}
             width={wp('42%')}
@@ -277,7 +302,7 @@ const ExpenseDetail = ({ navigation }) => {
           />
           <CustomButton
             title="Delete Expense"
-            onPress={() => {}}
+            onPress={handleDelete}
             style={[
               styles.deleteBtn,
               {
@@ -302,7 +327,6 @@ const ExpenseDetail = ({ navigation }) => {
       >
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
-            {/* Modal Header */}
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>
                 Receipt
@@ -318,9 +342,8 @@ const ExpenseDetail = ({ navigation }) => {
                 />
               </TouchableOpacity>
             </View>
-
             <Image
-              source={require('../../assets/images/receipt.png')}
+              source={{ uri: expense.receipt_uri }}
               style={styles.modalImage}
             />
           </View>
@@ -331,9 +354,7 @@ const ExpenseDetail = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   expenseCard: {
     marginHorizontal: wp('4%'),
     marginTop: hp('2%'),
@@ -350,29 +371,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: hp('1.5%'),
   },
-  amount: {
-    fontSize: wp('6%'),
-    fontWeight: '700',
-    marginBottom: hp('0.5%'),
-  },
-  merchant: {
-    fontSize: wp('4%'),
-    marginBottom: hp('2%'),
-  },
-  tagContainer: {
-    flexDirection: 'row',
-    gap: wp('2%'),
-  },
+  amount: { fontSize: wp('6%'), fontWeight: '700', marginBottom: hp('0.5%') },
+  merchant: { fontSize: wp('4%'), marginBottom: hp('2%') },
+  tagContainer: { flexDirection: 'row', gap: wp('2%') },
   tag: {
     paddingHorizontal: wp('3%'),
     paddingVertical: hp('0.8%'),
     borderRadius: wp('5%'),
     alignSelf: 'flex-start',
   },
-  tagText: {
-    fontSize: wp('3.5%'),
-    fontWeight: '500',
-  },
+  tagText: { fontSize: wp('3.5%'), fontWeight: '500' },
   detailsContainer: {
     marginTop: hp('3%'),
     marginHorizontal: wp('4%'),
@@ -391,11 +399,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
     gap: wp('4%'),
   },
-  iconWrapper: {
-    padding: wp(2),
-    borderWidth: wp(0.3),
-    borderRadius: wp(2),
-  },
+  iconWrapper: { padding: wp(2), borderWidth: wp(0.3), borderRadius: wp(2) },
   detailTextContainer: { flex: 1 },
   detailLabel: {
     fontSize: wp('3.5%'),
@@ -409,17 +413,7 @@ const styles = StyleSheet.create({
     borderRadius: wp('3%'),
     padding: wp('4%'),
   },
-  inputLabel: {
-    fontSize: wp('3.5%'),
-    marginBottom: hp('1%'),
-  },
-  tagsWrapper: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginHorizontal: wp('4%'),
-    marginTop: hp('2%'),
-    gap: wp('2%'),
-  },
+  inputLabel: { fontSize: wp('3.5%'), marginBottom: hp('1%') },
   receiptHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -427,15 +421,8 @@ const styles = StyleSheet.create({
     marginHorizontal: wp('4%'),
     marginTop: hp('3%'),
   },
-  viewFullRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: wp('1%'),
-  },
-  viewFullText: {
-    fontSize: wp('3.8%'),
-    fontWeight: '500',
-  },
+  viewFullRow: { flexDirection: 'row', alignItems: 'center', gap: wp('1%') },
+  viewFullText: { fontSize: wp('3.8%'), fontWeight: '500' },
   receiptContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -452,44 +439,24 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     borderRadius: wp('2%'),
   },
-  receiptTitle: {
-    fontSize: wp('4%'),
-    fontWeight: '600',
-  },
-  receiptActions: {
-    flexDirection: 'row',
-    marginTop: hp('1%'),
-    gap: wp('5%'),
-  },
-  actionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: wp('1%'),
-  },
-  actionText: {
-    fontSize: wp('3.5%'),
-  },
+  receiptTitle: { fontSize: wp('4%'), fontWeight: '600' },
+  receiptActions: { flexDirection: 'row', marginTop: hp('1%'), gap: wp('5%') },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: wp('1%') },
+  actionText: { fontSize: wp('3.5%') },
   buttonRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginHorizontal: wp('6%'),
     marginTop: hp('2.5%'),
   },
-  editBtn: {
-    borderRadius: wp('3%'),
-  },
-  deleteBtn: {
-    borderRadius: wp('3%'),
-  },
+  editBtn: { borderRadius: wp('3%') },
+  deleteBtn: { borderRadius: wp('3%') },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
-  modalContent: {
-    width: '100%',
-    borderRadius: wp('4%'),
-  },
+  modalContent: { width: '100%', borderRadius: wp('4%') },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,9 @@ import {
   ScrollView,
   TextInput,
   Modal,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -15,26 +18,28 @@ import {
 import { useTheme } from '../../theme/ThemeProvider';
 import { useNavigation } from '@react-navigation/native';
 
+// components
 import CustomHeader from '../../components/CustomHeader';
 import CustomTextInput from '../../components/CustomTextInput';
 import CustomButton from '../../components/CustomButton';
 
+// icons
 import ManualIcon from '../../assets/svgs/camera.svg';
 import VoiceIcon from '../../assets/svgs/mic.svg';
 import ReceiptIcon from '../../assets/svgs/plus.svg';
-
 import FoodIcon from '../../assets/svgs/food.svg';
 import TransportIcon from '../../assets/svgs/transport.svg';
 import ShoppingIcon from '../../assets/svgs/shopping.svg';
 import EntertainmentIcon from '../../assets/svgs/entertainment.svg';
 import BillsIcon from '../../assets/svgs/bills.svg';
 import HealthcareIcon from '../../assets/svgs/health.svg';
-
 import CardIcon from '../../assets/svgs/card.svg';
 import BankIcon from '../../assets/svgs/bank.svg';
-import CashIcon from '../../assets/svgs/bills.svg';
-
+import CashIcon from '../../assets/svgs/cash.svg'; // fixed duplicate
 import SuccessIcon from '../../assets/svgs/success.svg';
+
+// db
+import { addExpense, initDB } from '../../utils/database';
 
 const quickOptions = [
   { key: 'manual', label: 'Manual Expense', icon: ManualIcon },
@@ -73,20 +78,73 @@ const ManualExpense = () => {
 
   const [expenseTitle, setExpenseTitle] = useState('');
   const [merchant, setMerchant] = useState('');
+  const [amount, setAmount] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
-
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
   const [subcategories, setSubcategories] = useState(['Work', 'Personal']);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [lastInsertId, setLastInsertId] = useState(null);
 
-  const removeTag = tag =>
-    setSubcategories(subcategories.filter(item => item !== tag));
-  const handleSaveExpense = () => setShowSuccessModal(true);
+  useEffect(() => {
+    initDB().catch(err => console.warn('DB Init Error:', err));
+  }, []);
+
+  const removeTag = tag => {
+    setSubcategories(prev => prev.filter(item => item !== tag));
+  };
+
+  const handleSaveExpense = async () => {
+    if (!expenseTitle.trim()) {
+      Alert.alert('Validation', 'Expense title is required.');
+      return;
+    }
+    if (!selectedCategory) {
+      Alert.alert('Validation', 'Please select a category.');
+      return;
+    }
+
+    try {
+      const newExpense = {
+        title: expenseTitle.trim(),
+        merchant: merchant.trim(),
+        amount: parseFloat(amount) || 0,
+        date: new Date().toISOString().split('T')[0],
+        time: new Date().toLocaleTimeString(),
+        category: selectedCategory,
+        payment_method: selectedPayment || '',
+        description,
+        location,
+        subcategories,
+        receipt_uri: '',
+      };
+
+      const insertId = await addExpense(newExpense);
+      if (insertId) {
+        setShowSuccessModal(true);
+        setLastInsertId(insertId);
+        setExpenseTitle('');
+        setMerchant('');
+        setAmount('');
+        setSelectedCategory(null);
+        setSelectedPayment(null);
+        setDescription('');
+        setLocation('');
+      } else {
+        Alert.alert('Error', 'Failed to save expense.');
+      }
+    } catch (error) {
+      console.error('Save Expense Error:', error);
+      Alert.alert('Error', 'Something went wrong while saving.');
+    }
+  };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
       <View style={[styles.sheet, { backgroundColor: colors.card }]}>
         <CustomHeader
           title="Manual Expense"
@@ -100,6 +158,7 @@ const ManualExpense = () => {
             paddingBottom: hp('5%'),
           }}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
           {/* QUICK OPTIONS */}
           <View style={styles.quickRow}>
@@ -136,9 +195,15 @@ const ManualExpense = () => {
 
           {/* AMOUNT */}
           <View style={[styles.amountBox, { borderColor: colors.border }]}>
-            <Text style={[styles.amountText, { color: colors.text }]}>
-              RS 0.00
-            </Text>
+            <TextInput
+              style={[styles.amountText, { color: colors.text }]}
+              value={amount}
+              onChangeText={setAmount}
+              placeholder="RS 0.00"
+              placeholderTextColor={colors.text + '60'}
+              keyboardType="numeric"
+              textAlign="center"
+            />
           </View>
 
           {/* BASIC INFO */}
@@ -161,12 +226,16 @@ const ManualExpense = () => {
             <TouchableOpacity
               style={[styles.dateTimeBox, { borderColor: colors.border }]}
             >
-              <Text style={{ color: colors.text }}>11/09/2024</Text>
+              <Text style={{ color: colors.text }}>
+                {new Date().toLocaleDateString()}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.dateTimeBox, { borderColor: colors.border }]}
             >
-              <Text style={{ color: colors.text }}>8:30 PM</Text>
+              <Text style={{ color: colors.text }}>
+                {new Date().toLocaleTimeString()}
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -208,7 +277,7 @@ const ManualExpense = () => {
             })}
           </View>
 
-          {/* ✅ PAYMENT METHOD (Same as EditExpense) */}
+          {/* PAYMENT METHOD */}
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             Payment Method
           </Text>
@@ -250,7 +319,7 @@ const ManualExpense = () => {
             );
           })}
 
-          {/* ✅ ADDITIONAL DETAILS */}
+          {/* ADDITIONAL DETAILS */}
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             Additional Details
           </Text>
@@ -285,7 +354,7 @@ const ManualExpense = () => {
             placeholderTextColor={colors.text + '80'}
           />
 
-          {/* ✅ SUBCATEGORIES */}
+          {/* SUBCATEGORIES */}
           <Text style={[styles.label, { color: colors.text }]}>
             Subcategory
           </Text>
@@ -305,7 +374,7 @@ const ManualExpense = () => {
             ))}
           </View>
 
-          {/* ✅ BUTTONS */}
+          {/* BUTTONS */}
           <View style={styles.buttonRow}>
             <CustomButton
               title="Cancel"
@@ -322,7 +391,7 @@ const ManualExpense = () => {
           </View>
         </ScrollView>
 
-        {/* ✅ SUCCESS MODAL */}
+        {/* SUCCESS MODAL */}
         <Modal
           transparent
           visible={showSuccessModal}
@@ -340,7 +409,9 @@ const ManualExpense = () => {
                 title="View Expense"
                 onPress={() => {
                   setShowSuccessModal(false);
-                  navigation.navigate('ExpenseDetail');
+                  navigation.navigate('ExpenseDetail', {
+                    expenseId: lastInsertId,
+                  });
                 }}
                 width="100%"
                 style={{ marginTop: hp('2%') }}
@@ -357,7 +428,7 @@ const ManualExpense = () => {
           </View>
         </Modal>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

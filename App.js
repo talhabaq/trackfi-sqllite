@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { SafeAreaView, StatusBar, Platform } from 'react-native';
+import { StatusBar, Platform } from 'react-native';
 import RootNavigator from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const AppContent = ({ isLoggedIn, setIsLoggedIn }) => {
   const { isDark, background } = useTheme();
@@ -11,7 +12,6 @@ const AppContent = ({ isLoggedIn, setIsLoggedIn }) => {
       style={{
         flex: 1,
         backgroundColor: background,
-        paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
       }}
     >
       <StatusBar

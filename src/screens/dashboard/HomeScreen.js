@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  Alert,
 } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -12,6 +13,9 @@ import {
 } from 'react-native-responsive-screen';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../theme/ThemeProvider';
+import { getAllExpenses, deleteExpense } from '../../utils/database';
+
+// Components & SVGs
 import CustomHeader from '../../components/CustomHeader';
 import CustomModal from '../../components/CustomModal';
 import Graph from '../../assets/svgs/graph.svg';
@@ -28,7 +32,6 @@ import DeleteIcon from '../../assets/svgs/delete.svg';
 
 const QuickCard = ({ icon: Icon, label, value, change }) => {
   const theme = useTheme();
-
   return (
     <View style={[styles.card, { backgroundColor: theme.card }]}>
       <View style={styles.iconRow}>
@@ -50,13 +53,7 @@ const QuickCard = ({ icon: Icon, label, value, change }) => {
   );
 };
 
-const TransactionCard = ({
-  icon: Icon,
-  category,
-  title,
-  amount,
-  onDelete = () => {},
-}) => {
+const TransactionCard = ({ icon: Icon, category, title, amount, onDelete }) => {
   const navigation = useNavigation();
   const theme = useTheme();
   return (
@@ -104,17 +101,64 @@ const HomeScreen = ({ navigation }) => {
   const theme = useTheme();
   const [activeTab, setActiveTab] = useState('Today');
   const [modalVisible, setModalVisible] = useState(false);
+  const [expenses, setExpenses] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+
+  useEffect(() => {
+    fetchExpenses();
+  }, []);
+
+  const fetchExpenses = async () => {
+    const data = await getAllExpenses();
+    setExpenses(data);
+  };
+
+  // 🧮 Filter by date
+  const filteredExpenses = useMemo(() => {
+    const today = new Date();
+    return expenses.filter(item => {
+      const expenseDate = new Date(item.date);
+      const diffDays = (today - expenseDate) / (1000 * 60 * 60 * 24);
+
+      if (activeTab === 'Today') {
+        return (
+          expenseDate.getDate() === today.getDate() &&
+          expenseDate.getMonth() === today.getMonth() &&
+          expenseDate.getFullYear() === today.getFullYear()
+        );
+      } else if (activeTab === 'This Week') {
+        return diffDays <= 7;
+      } else if (activeTab === 'This Month') {
+        return (
+          expenseDate.getMonth() === today.getMonth() &&
+          expenseDate.getFullYear() === today.getFullYear()
+        );
+      }
+      return false;
+    });
+  }, [expenses, activeTab]);
+
+  // 💰 Calculate total
+  const totalAmount = useMemo(
+    () => filteredExpenses.reduce((sum, item) => sum + (item.amount || 0), 0),
+    [filteredExpenses],
+  );
+
+  const handleDelete = async () => {
+    await deleteExpense(selectedId);
+    setModalVisible(false);
+    fetchExpenses();
+  };
 
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.background }]}
       contentContainerStyle={{ paddingBottom: hp('4%') }}
       showsVerticalScrollIndicator={false}
-      showsHorizontalScrollIndicator={false}
-      overScrollMode="never"
-      bounces={false}
     >
       <CustomHeader title="Home" onBackPress={() => navigation.goBack()} />
+
+      {/* Explore Section */}
       <View style={styles.featureSection}>
         <View style={[styles.featureIcon, { backgroundColor: '#16A34A1A' }]}>
           <Graph width={wp('10%')} height={wp('10%')} fill={theme.primary} />
@@ -126,6 +170,8 @@ const HomeScreen = ({ navigation }) => {
           Manage your finances with powerful tools and insights
         </Text>
       </View>
+
+      {/* Quick Overview */}
       <Text style={[styles.sectionTitle, { color: theme.text }]}>
         Quick Overview
       </Text>
@@ -133,13 +179,13 @@ const HomeScreen = ({ navigation }) => {
         <QuickCard
           icon={BalanceIcon}
           label="Total Balance"
-          value="$12,547"
+          value={`RS ${totalAmount.toFixed(2)}`}
           change="+12.5%"
         />
         <QuickCard
           icon={SpendingIcon}
           label="Monthly Spending"
-          value="$3,247"
+          value={`RS ${totalAmount.toFixed(2)}`}
           change="+12.5%"
         />
         <QuickCard
@@ -155,6 +201,8 @@ const HomeScreen = ({ navigation }) => {
           change="+12.5%"
         />
       </View>
+
+      {/* Tabs */}
       <View style={styles.tabRow}>
         {['Today', 'This Week', 'This Month'].map(tab => {
           const isActive = activeTab === tab;
@@ -164,9 +212,7 @@ const HomeScreen = ({ navigation }) => {
               onPress={() => setActiveTab(tab)}
               style={[
                 styles.tabButton,
-                {
-                  backgroundColor: isActive ? theme.primary : theme.tabbg,
-                },
+                { backgroundColor: isActive ? theme.primary : theme.tabbg },
               ]}
             >
               <Text style={{ color: isActive ? '#fff' : theme.text }}>
@@ -176,6 +222,8 @@ const HomeScreen = ({ navigation }) => {
           );
         })}
       </View>
+
+      {/* Amount */}
       <View
         style={[
           styles.amountBox,
@@ -183,71 +231,45 @@ const HomeScreen = ({ navigation }) => {
         ]}
       >
         <Text style={[styles.amountLabel, { color: theme.placeholder }]}>
-          Amount
+          Total Amount
         </Text>
-        {activeTab === 'Today' && (
-          <Text style={[styles.amountValue, { color: theme.text }]}>
-            RS 23,912
-          </Text>
-        )}
-        {activeTab === 'This Week' && (
-          <Text style={[styles.amountValue, { color: theme.text }]}>--</Text>
-        )}
-        {activeTab === 'This Month' && (
-          <Text style={[styles.amountValue, { color: theme.text }]}>--</Text>
-        )}
+        <Text style={[styles.amountValue, { color: theme.text }]}>
+          RS {totalAmount.toFixed(2)}
+        </Text>
       </View>
-      {activeTab === 'Today' && (
-        <View style={{ marginTop: hp('2%') }}>
-          <TransactionCard
-            icon={FoodIcon}
-            category="Food"
-            title="Gourmet card payment"
-            amount="1320"
-            onDelete={() => setModalVisible(true)}
-          />
-          <TransactionCard
-            icon={FoodIcon}
-            category="Food"
-            title="Medicine purchase at Shaheen Chemist"
-            amount="7320"
-            onDelete={() => setModalVisible(true)}
-          />
-          <TransactionCard
-            icon={TransportIcon}
-            category="Transportation"
-            title="Fuel refill at Shell Super"
-            amount="9320"
-            onDelete={() => setModalVisible(true)}
-          />
-          <TransactionCard
-            icon={HealthIcon}
-            category="Healthcare"
-            title="Medicine purchase at Shaheen Chemist"
-            amount="920"
-            onDelete={() => setModalVisible(true)}
-          />
-          <TransactionCard
-            icon={ShoppingIcon}
-            category="Shopping"
-            title="Shopping for Khaddi"
-            amount="1320"
-            onDelete={() => setModalVisible(true)}
-          />
-        </View>
-      )}
-      {(activeTab === 'This Week' || activeTab === 'This Month') && (
+
+      {/* Transactions */}
+      {filteredExpenses.length > 0 ? (
+        filteredExpenses.map(exp => {
+          let Icon = FoodIcon;
+          if (exp.category === 'Transportation') Icon = TransportIcon;
+          else if (exp.category === 'Healthcare') Icon = HealthIcon;
+          else if (exp.category === 'Shopping') Icon = ShoppingIcon;
+
+          return (
+            <TransactionCard
+              key={exp.id}
+              icon={Icon}
+              category={exp.category}
+              title={exp.title}
+              amount={exp.amount}
+              onDelete={() => {
+                setSelectedId(exp.id);
+                setModalVisible(true);
+              }}
+            />
+          );
+        })
+      ) : (
         <View style={{ marginTop: hp('2%'), alignItems: 'center' }}>
           <Text style={{ color: theme.placeholder }}>No data available</Text>
         </View>
       )}
+
       <CustomModal
         visible={modalVisible}
         onCancel={() => setModalVisible(false)}
-        onConfirm={() => {
-          setModalVisible(false);
-          console.log('Expense deleted ✅');
-        }}
+        onConfirm={handleDelete}
       />
     </ScrollView>
   );

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,8 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { useNavigation } from '@react-navigation/native';
 import CustomModal from '../../components/CustomModal';
 import CustomCalendarModal from '../../components/CustomCalendarModal';
+
+// icons
 import FoodIcon from '../../assets/svgs/food.svg';
 import TransportIcon from '../../assets/svgs/transport.svg';
 import HealthIcon from '../../assets/svgs/health.svg';
@@ -23,15 +25,27 @@ import DeleteIcon from '../../assets/svgs/delete.svg';
 import PlusIcon from '../../assets/svgs/plus.svg';
 import DownIcon from '../../assets/svgs/down.svg';
 
-const TransactionCard = ({ icon: Icon, category, title, amount, onDelete }) => {
+// db
+import { getAllExpenses, deleteExpense } from '../../utils/database';
+
+const TransactionCard = ({
+  icon: Icon,
+  category,
+  title,
+  amount,
+  id,
+  onDelete,
+}) => {
   const theme = useTheme();
+  const navigation = useNavigation();
+
   return (
     <View style={[styles.transactionCard, { backgroundColor: theme.card }]}>
       <View style={styles.transLeft}>
         <View
           style={[styles.transIconWrapper, { backgroundColor: theme.primary }]}
         >
-          <Icon width={wp('6%')} height={wp('6%')} fill="#fff" />
+          {Icon && <Icon width={wp('6%')} height={wp('6%')} fill="#fff" />}
         </View>
         <View style={styles.transTextWrapper}>
           <Text style={[styles.transCategory, { color: theme.text }]}>
@@ -47,10 +61,18 @@ const TransactionCard = ({ icon: Icon, category, title, amount, onDelete }) => {
           RS {amount}
         </Text>
         <View style={styles.actionsRow}>
-          <TouchableOpacity style={styles.actionBtn}>
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() =>
+              navigation.navigate('ExpenseDetail', { expenseId: id })
+            }
+          >
             <EyeIcon width={wp('5.5%')} height={wp('5.5%')} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionBtn} onPress={onDelete}>
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() => onDelete(id)}
+          >
             <DeleteIcon
               width={wp('5.5%')}
               height={wp('5.5%')}
@@ -69,6 +91,47 @@ const AllExpensesScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [selectedDate, setSelectedDate] = useState('2025-08-01');
+  const [expenses, setExpenses] = useState([]);
+  const [selectedExpenseId, setSelectedExpenseId] = useState(null);
+
+  useEffect(() => {
+    loadExpenses();
+  }, []);
+
+  const loadExpenses = async () => {
+    const data = await getAllExpenses();
+    setExpenses(data);
+  };
+
+  const handleDelete = async id => {
+    setSelectedExpenseId(id);
+    setModalVisible(true);
+  };
+
+  const confirmDelete = async () => {
+    if (selectedExpenseId) {
+      await deleteExpense(selectedExpenseId);
+      await loadExpenses();
+    }
+    setModalVisible(false);
+  };
+
+  const getCategoryIcon = category => {
+    switch (category?.toLowerCase()) {
+      case 'food':
+        return FoodIcon;
+      case 'transport':
+      case 'transportation':
+        return TransportIcon;
+      case 'health':
+      case 'healthcare':
+        return HealthIcon;
+      case 'shopping':
+        return ShoppingIcon;
+      default:
+        return FoodIcon;
+    }
+  };
 
   const formatMonthYear = dateStr => {
     const date = new Date(dateStr);
@@ -86,6 +149,7 @@ const AllExpensesScreen = () => {
       <Text style={[styles.headerTitle, { color: theme.text }]}>
         All Expenses
       </Text>
+
       <View style={[styles.totalCard, { backgroundColor: theme.card }]}>
         <TouchableOpacity
           style={styles.dateRow}
@@ -97,52 +161,25 @@ const AllExpensesScreen = () => {
           <DownIcon width={wp('4%')} height={wp('4%')} fill={theme.text} />
         </TouchableOpacity>
         <Text style={[styles.totalValue, { color: theme.text }]}>
-          RS 10,110
+          RS {expenses.reduce((sum, item) => sum + (item.amount || 0), 0)}
         </Text>
         <Text style={[styles.totalSub, { color: theme.placeholder }]}>
           Total Amount
         </Text>
       </View>
-      <View style={styles.dateBox}>
-        <Text style={[styles.dateText, { color: theme.text }]}>
-          18 Jan, 2025
-        </Text>
-      </View>
-      <TransactionCard
-        icon={FoodIcon}
-        category="Food"
-        title="Gourmet card payment on 26 August, 2025"
-        amount="1320"
-        onDelete={() => setModalVisible(true)}
-      />
-      <TransactionCard
-        icon={FoodIcon}
-        category="Food"
-        title="Medicine purchase at Shaheen Chemist"
-        amount="7320"
-        onDelete={() => setModalVisible(true)}
-      />
-      <TransactionCard
-        icon={TransportIcon}
-        category="Transportation"
-        title="Fuel refill at Shell Super"
-        amount="9320"
-        onDelete={() => setModalVisible(true)}
-      />
-      <TransactionCard
-        icon={HealthIcon}
-        category="Healthcare"
-        title="Medicine purchase at Shaheen Chemist"
-        amount="920"
-        onDelete={() => setModalVisible(true)}
-      />
-      <TransactionCard
-        icon={ShoppingIcon}
-        category="Shopping"
-        title="Shopping for Khaddi"
-        amount="1320"
-        onDelete={() => setModalVisible(true)}
-      />
+
+      {expenses.map(expense => (
+        <TransactionCard
+          key={expense.id}
+          icon={getCategoryIcon(expense.category)}
+          category={expense.category}
+          title={expense.title}
+          amount={expense.amount}
+          id={expense.id}
+          onDelete={handleDelete}
+        />
+      ))}
+
       <View style={[styles.goalBox, { borderColor: theme.border }]}>
         <View
           style={[styles.goalIconWrapper, { backgroundColor: theme.primary }]}
@@ -162,14 +199,13 @@ const AllExpensesScreen = () => {
           <Text style={{ color: '#fff', fontWeight: '600' }}>Add Goal</Text>
         </TouchableOpacity>
       </View>
+
       <CustomModal
         visible={modalVisible}
         onCancel={() => setModalVisible(false)}
-        onConfirm={() => {
-          setModalVisible(false);
-          console.log('Expense deleted ✅');
-        }}
+        onConfirm={confirmDelete}
       />
+
       <CustomCalendarModal
         visible={calendarVisible}
         onClose={() => setCalendarVisible(false)}
@@ -218,14 +254,6 @@ const styles = StyleSheet.create({
   totalSub: {
     fontSize: wp('3.5%'),
     textAlign: 'center',
-  },
-  dateBox: {
-    alignItems: 'center',
-    marginBottom: hp('2%'),
-  },
-  dateText: {
-    fontSize: wp('4%'),
-    fontWeight: '600',
   },
   transactionCard: {
     flexDirection: 'row',
