@@ -1,9 +1,9 @@
 import { open } from 'react-native-quick-sqlite';
 
-// Cached DB instance
+// 🔒 Cached DB instance
 let dbInstance = null;
 
-// Get or open DB
+// 🔌 Get or open database
 const getDB = () => {
   try {
     if (!dbInstance) {
@@ -17,11 +17,15 @@ const getDB = () => {
   }
 };
 
-// Init DB & tables
+/* ----------------------------------------------------
+   ⚙️ Initialize Database & Tables
+---------------------------------------------------- */
 export const initDB = async () => {
   try {
     const db = getDB();
-    const createTableQuery = `
+
+    // ✅ Expense table
+    db.execute(`
       CREATE TABLE IF NOT EXISTS expenses (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
@@ -36,15 +40,29 @@ export const initDB = async () => {
         subcategories TEXT,
         receipt_uri TEXT
       );
-    `;
-    db.execute(createTableQuery);
-    console.log('✅ Table initialized');
+    `);
+
+    // ✅ Users table
+    db.execute(`
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL
+      );
+    `);
+
+    console.log('✅ Tables initialized');
   } catch (error) {
     console.error('❌ initDB error:', error);
   }
 };
 
-// Add expense
+// ✅ Initialize DB when imported
+initDB();
+
+/* ----------------------------------------------------
+   💰 Expense Operations
+---------------------------------------------------- */
 export const addExpense = async expense => {
   const db = getDB();
   try {
@@ -69,24 +87,20 @@ export const addExpense = async expense => {
     ];
 
     const result = db.execute(query, values);
-    const insertId = result?.insertId || null;
-
-    console.log('✅ Expense added:', insertId);
-    return insertId;
+    console.log('✅ Expense added:', result?.insertId);
+    return result?.insertId || null;
   } catch (error) {
     console.error('❌ addExpense error:', error);
     return null;
   }
 };
 
-// Get all expenses
 export const getAllExpenses = async () => {
   try {
     const db = getDB();
-    const query = 'SELECT * FROM expenses ORDER BY id DESC;';
-    const result = db.execute(query);
-
+    const result = db.execute('SELECT * FROM expenses ORDER BY id DESC;');
     const rows = [];
+
     for (let i = 0; i < result.rows.length; i++) {
       const item = result.rows.item(i);
       rows.push({
@@ -101,14 +115,11 @@ export const getAllExpenses = async () => {
   }
 };
 
-// Get expense by ID
 export const getExpenseById = async id => {
   try {
     const db = getDB();
-    const query = 'SELECT * FROM expenses WHERE id = ?;';
-    const result = db.execute(query, [id]);
-
-    if (result.rows && result.rows.length > 0) {
+    const result = db.execute('SELECT * FROM expenses WHERE id = ?;', [id]);
+    if (result.rows.length > 0) {
       const expense = result.rows.item(0);
       return {
         ...expense,
@@ -124,21 +135,16 @@ export const getExpenseById = async id => {
   }
 };
 
-// Update expense
 export const updateExpense = async (id, data = {}) => {
-  if (!id) {
-    console.error('❌ updateExpense error: Missing ID');
-    return;
-  }
-
+  if (!id) return console.error('❌ updateExpense error: Missing ID');
   const db = getDB();
   try {
     const query = `
       UPDATE expenses SET
-        title = ?, merchant = ?, amount = ?, date = ?, time = ?, 
-        category = ?, payment_method = ?, description = ?, 
-        location = ?, subcategories = ?, receipt_uri = ?
-      WHERE id = ?;
+        title=?, merchant=?, amount=?, date=?, time=?, 
+        category=?, payment_method=?, description=?, 
+        location=?, subcategories=?, receipt_uri=?
+      WHERE id=?;
     `;
 
     const values = [
@@ -163,72 +169,127 @@ export const updateExpense = async (id, data = {}) => {
   }
 };
 
-// Delete expense
 export const deleteExpense = async id => {
   const db = getDB();
   try {
-    db.execute(`DELETE FROM expenses WHERE id = ?;`, [id]);
+    db.execute('DELETE FROM expenses WHERE id = ?;', [id]);
     console.log('🗑️ Expense deleted');
   } catch (error) {
     console.error('❌ deleteExpense error:', error);
   }
 };
 
-// Filter expenses
-export const getExpensesByFilter = async (filters = {}) => {
+/* ----------------------------------------------------
+   🧍 User Authentication
+---------------------------------------------------- */
+export const registerUser = async (email, password) => {
   const db = getDB();
   try {
-    let query = `SELECT * FROM expenses WHERE 1=1`;
-    const values = [];
-
-    if (filters.category) {
-      query += ` AND category = ?`;
-      values.push(filters.category);
+    const check = db.execute('SELECT * FROM users WHERE email = ?;', [email]);
+    if (check.rows.length > 0) {
+      console.log('⚠️ Email already registered');
+      return { success: false, message: 'Email already exists' };
     }
 
-    if (filters.date) {
-      query += ` AND date = ?`;
-      values.push(filters.date);
-    }
+    db.execute('INSERT INTO users (email, password) VALUES (?, ?);', [
+      email,
+      password,
+    ]);
 
-    if (filters.merchant) {
-      query += ` AND merchant = ?`;
-      values.push(filters.merchant);
-    }
-
-    query += ` ORDER BY id DESC;`;
-
-    const result = db.execute(query, values);
-    const rows = [];
-
-    if (result?.rows?.length) {
-      for (let i = 0; i < result.rows.length; i++) {
-        const row = result.rows.item(i);
-        rows.push({
-          ...row,
-          subcategories: row.subcategories ? JSON.parse(row.subcategories) : [],
-        });
-      }
-    }
-
-    return rows;
-  } catch (error) {
-    console.error('❌ getExpensesByFilter error:', error);
-    return [];
+    console.log('✅ User registered:', email);
+    return { success: true };
+  } catch (err) {
+    console.error('❌ registerUser error:', err);
+    return { success: false, message: 'Registration failed' };
   }
 };
 
-// Drop table (dev only)
-export const dropExpensesTable = async () => {
+export const loginUser = async (email, password) => {
   const db = getDB();
   try {
-    db.execute(`DROP TABLE IF EXISTS expenses;`);
-    console.log('🧹 Table dropped');
-  } catch (error) {
-    console.error('❌ dropExpensesTable error:', error);
+    const result = db.execute(
+      'SELECT * FROM users WHERE email = ? AND password = ?;',
+      [email, password],
+    );
+
+    if (result.rows.length > 0) {
+      console.log('✅ Login successful');
+      return { success: true, user: result.rows.item(0) };
+    }
+
+    console.log('❌ Invalid credentials');
+    return { success: false, message: 'Invalid email or password' };
+  } catch (err) {
+    console.error('❌ loginUser error:', err);
+    return { success: false, message: 'Login failed' };
   }
 };
 
+/* ----------------------------------------------------
+   🔐 Session Management (Stay Logged In)
+---------------------------------------------------- */
+export const initSessionTable = async () => {
+  try {
+    const db = getDB();
+    db.execute(`
+      CREATE TABLE IF NOT EXISTS user_session (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT
+      );
+    `);
+    console.log('✅ Session table ready');
+  } catch (error) {
+    console.error('❌ initSessionTable error:', error);
+  }
+};
 
+export const saveSession = async email => {
+  try {
+    const db = getDB();
+    db.execute('DELETE FROM user_session;');
+    db.execute('INSERT INTO user_session (email) VALUES (?);', [email]);
+    console.log('✅ Session saved for:', email);
+  } catch (error) {
+    console.error('❌ saveSession error:', error);
+  }
+};
 
+export const getSession = async () => {
+  try {
+    const db = getDB();
+    const result = db.execute('SELECT email FROM user_session LIMIT 1;');
+    if (result.rows.length > 0) {
+      return result.rows.item(0).email;
+    }
+    return null;
+  } catch (error) {
+    console.error('❌ getSession error:', error);
+    return null;
+  }
+};
 
+export const clearSession = async () => {
+  try {
+    const db = getDB();
+    db.execute('DELETE FROM user_session;');
+    console.log('🚪 User logged out');
+  } catch (error) {
+    console.error('❌ clearSession error:', error);
+  }
+};
+
+/* ----------------------------------------------------
+   ❌ Delete Account
+---------------------------------------------------- */
+export const deleteAccount = async email => {
+  try {
+    const db = getDB();
+    db.execute('DELETE FROM users WHERE email = ?;', [email]);
+    db.execute('DELETE FROM user_session;');
+    console.log('🗑️ Account deleted and session cleared for:', email);
+    return true;
+  } catch (error) {
+    console.error('❌ deleteAccount error:', error);
+    return false;
+  }
+};

@@ -1,16 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { useTheme } from '../../theme/ThemeProvider';
-
-// Components
 import CustomTextInput from '../../components/CustomTextInput';
 import CustomButton from '../../components/CustomButton';
+import { showMessage } from 'react-native-flash-message';
+import {
+  registerUser,
+  loginUser,
+  saveSession,
+  getSession,
+} from '../../utils/database';
 
-// Checkbox Icons (Light/Dark)
 import CheckboxCheckedLight from '../../assets/svgs/checkbox-checked.svg';
 import CheckboxUncheckedLight from '../../assets/svgs/checkbox-unchecked.svg';
 import CheckboxCheckedDark from '../../assets/svgs/checkbox-checked.svg';
@@ -23,8 +27,83 @@ const AuthScreen = ({ navigation, setIsLoggedIn }) => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [checked, setChecked] = useState(false);
-
   const isDark = colors.mode === 'dark';
+
+  /* ----------------------------------------------
+     ✅ Auto Login (Check Saved Session)
+  ---------------------------------------------- */
+  useEffect(() => {
+    const checkSession = async () => {
+      const savedEmail = await getSession();
+      if (savedEmail) {
+        setIsLoggedIn(true);
+      }
+    };
+    checkSession();
+  }, []);
+
+  /* ----------------------------------------------
+     ✅ Handle Sign Up
+  ---------------------------------------------- */
+  const handleSignUp = async () => {
+    if (!email || !password || !confirmPassword) {
+      return showMessage({
+        message: 'Please fill all fields',
+        type: 'warning',
+      });
+    }
+
+    if (password !== confirmPassword) {
+      return showMessage({ message: 'Passwords do not match', type: 'danger' });
+    }
+
+    if (!checked) {
+      return showMessage({
+        message: 'Please accept Terms & Conditions',
+        type: 'info',
+      });
+    }
+
+    const result = await registerUser(email, password);
+
+    if (result.success) {
+      showMessage({
+        message: 'Registration successful! Verify your email.',
+        type: 'success',
+      });
+      navigation.navigate('EmailVerification', { email });
+    } else {
+      showMessage({
+        message: result.message || 'Registration failed',
+        type: 'danger',
+      });
+    }
+  };
+
+  /* ----------------------------------------------
+     ✅ Handle Sign In
+  ---------------------------------------------- */
+  const handleSignIn = async () => {
+    if (!email || !password) {
+      return showMessage({
+        message: 'Please enter email and password',
+        type: 'warning',
+      });
+    }
+
+    const result = await loginUser(email, password);
+
+    if (result.success) {
+      showMessage({ message: 'Login successful!', type: 'success' });
+      await saveSession(email); // ✅ Save user session
+      setIsLoggedIn(true);
+    } else {
+      showMessage({
+        message: result.message || 'Invalid credentials',
+        type: 'danger',
+      });
+    }
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -124,13 +203,7 @@ const AuthScreen = ({ navigation, setIsLoggedIn }) => {
             </Text>
           </TouchableOpacity>
 
-          {/* Sign Up Button */}
-          <CustomButton
-            title="Sign Up"
-            onPress={() => {
-              navigation.navigate('EmailVerification');
-            }}
-          />
+          <CustomButton title="Sign Up" onPress={handleSignUp} />
         </View>
       ) : (
         <View style={styles.form}>
@@ -145,9 +218,7 @@ const AuthScreen = ({ navigation, setIsLoggedIn }) => {
             onChangeText={setPassword}
             secureTextEntry
           />
-
-          {/* Sign In Button */}
-          <CustomButton title="Sign In" onPress={() => setIsLoggedIn(true)} />
+          <CustomButton title="Sign In" onPress={handleSignIn} />
         </View>
       )}
 
@@ -169,23 +240,12 @@ const AuthScreen = ({ navigation, setIsLoggedIn }) => {
   );
 };
 
+/* -------------------------- Styles -------------------------- */
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    paddingTop: hp('6%'),
-  },
-  logoContainer: {
-    marginBottom: hp('2%'),
-  },
-  logo: {
-    width: wp('40%'),
-    height: hp('8%'),
-  },
-  heading: {
-    fontSize: wp('4%'),
-    marginBottom: hp('3%'),
-  },
+  container: { flex: 1, alignItems: 'center', paddingTop: hp('6%') },
+  logoContainer: { marginBottom: hp('2%') },
+  logo: { width: wp('40%'), height: hp('8%') },
+  heading: { fontSize: wp('4%'), marginBottom: hp('3%') },
   tabRow: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -195,39 +255,22 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#888',
   },
-  tab: {
-    fontSize: wp('4%'),
-    fontWeight: '600',
-    paddingBottom: hp('0.8%'),
-  },
-  form: {
-    width: wp('90%'),
-    marginBottom: hp('2%'),
-  },
+  tab: { fontSize: wp('4%'), fontWeight: '600', paddingBottom: hp('0.8%') },
+  form: { width: wp('90%'), marginBottom: hp('2%') },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginVertical: hp('2%'),
   },
-  checkboxText: {
-    marginLeft: wp('2%'),
-    fontSize: wp('3.5%'),
-  },
+  checkboxText: { marginLeft: wp('2%'), fontSize: wp('3.5%') },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     width: wp('85%'),
     marginVertical: hp('2%'),
   },
-  divider: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#888',
-  },
-  orText: {
-    marginHorizontal: wp('2%'),
-    fontSize: wp('3.5%'),
-  },
+  divider: { flex: 1, height: 1, backgroundColor: '#888' },
+  orText: { marginHorizontal: wp('2%'), fontSize: wp('3.5%') },
   googleBtn: {
     width: wp('90%'),
     height: hp('6%'),
@@ -238,11 +281,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
-  googleIcon: {
-    width: wp('6%'),
-    height: wp('6%'),
-    resizeMode: 'contain',
-  },
+  googleIcon: { width: wp('6%'), height: wp('6%'), resizeMode: 'contain' },
 });
 
 export default AuthScreen;

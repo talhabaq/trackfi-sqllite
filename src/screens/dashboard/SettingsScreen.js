@@ -6,18 +6,21 @@ import {
   TouchableOpacity,
   Switch,
   ScrollView,
+  Alert,
 } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { useTheme } from '../../theme/ThemeProvider';
+import { clearSession, getSession, deleteAccount } from '../../utils/database';
+import { resetToAuth } from '../../navigation/NavigationService';
 
 // Components
 import CustomHeader from '../../components/CustomHeader';
 import SelectCountryModal from '../../components/SelectCountryModal';
 import ConnectBankModal from '../../components/ConnectBankModal';
-
+import { showMessage } from 'react-native-flash-message';
 // SVGs (Dark)
 import ProfileDummy from '../../assets/svgs/profile-dummy.svg';
 import PencilIcon from '../../assets/svgs/pencil.svg';
@@ -52,7 +55,7 @@ import BellLight from '../../assets/svgs/bell-light.svg';
 import LogoutLight from '../../assets/svgs/logout.svg';
 import DeleteLight from '../../assets/svgs/delete.svg';
 
-const SettingsScreen = ({ navigation }) => {
+const SettingsScreen = ({ navigation, setIsLoggedIn }) => {
   const { isDark, toggleTheme, ...colors } = useTheme();
   const [alerts, setAlerts] = useState(false);
   const [bankModalVisible, setBankModalVisible] = useState(false);
@@ -76,6 +79,48 @@ const SettingsScreen = ({ navigation }) => {
     Logout: isDark ? LogoutDark : LogoutLight,
     Delete: isDark ? DeleteDark : DeleteLight,
   };
+ const handleLogout = () => {
+  Alert.alert('Confirm Logout', 'Are you sure you want to logout?', [
+    { text: 'Cancel', style: 'cancel' },
+    {
+      text: 'Logout',
+      style: 'destructive',
+      onPress: async () => {
+        await clearSession();
+        setIsLoggedIn(false); // ✅ Yahi RootNavigator ko AuthNavigator pe switch karega
+        showMessage({ message: 'Logged out successfully', type: 'success' });
+      },
+    },
+  ]);
+};
+
+const handleDeleteAccount = () => {
+  Alert.alert(
+    'Confirm Delete',
+    'This will permanently delete your account and all data.',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          const email = await getSession();
+          if (email) {
+            await deleteAccount(email);
+            setIsLoggedIn(false); // ✅ Simple state change hi enough hai
+            showMessage({
+              message: 'Account deleted successfully',
+              type: 'danger',
+            });
+          } else {
+            showMessage({ message: 'No account found', type: 'warning' });
+          }
+        },
+      },
+    ],
+  );
+};
+
 
   return (
     <ScrollView
@@ -283,6 +328,7 @@ const SettingsScreen = ({ navigation }) => {
 
       {/* Redesigned Delete Account */}
       <TouchableOpacity
+        onPress={handleDeleteAccount}
         style={[
           styles.deleteCardContainer,
           {
@@ -317,6 +363,7 @@ const SettingsScreen = ({ navigation }) => {
 
       {/* Redesigned Logout */}
       <TouchableOpacity
+        onPress={handleLogout}
         style={[
           styles.logoutContainer,
           { backgroundColor: isDark ? '#1E1E1E' : '#EAF9EE' },
