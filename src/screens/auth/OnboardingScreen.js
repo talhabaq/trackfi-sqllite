@@ -41,7 +41,7 @@ const slides = [
   },
 ];
 
-const OnboardingScreen = ({ navigation }) => {
+const OnboardingScreen = ({ navigation, onFinish }) => {
   const colors = useTheme();
   const [currentIndex, setCurrentIndex] = useState(0);
   const flatListRef = useRef(null);
@@ -53,11 +53,17 @@ const OnboardingScreen = ({ navigation }) => {
     if (currentIndex < slides.length - 1) {
       flatListRef.current.scrollToIndex({ index: currentIndex + 1 });
     } else {
-      navigation.navigate('AuthScreen');
+      if (onFinish) {
+        onFinish(); // ✅ set onboarding flag and go to AuthNavigator
+      }
     }
   };
 
-  const handleSkip = () => navigation.navigate('AuthScreen');
+  const handleSkip = () => {
+    if (onFinish) {
+      onFinish();
+    }
+  };
 
   const onMomentumScrollEnd = e => {
     const offsetX = e.nativeEvent.contentOffset.x;

@@ -14,10 +14,13 @@ import AIEmailTracking from '../screens/dashboard/AIEmailTracking';
 import ExpenseScreen from '../screens/dashboard/ExpenseScreen';
 const Stack = createStackNavigator();
 
-const AppNavigator = () => {
+const AppNavigator = ({ setIsLoggedIn }) => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Tabs" component={BottomTabs} />
+      <Stack.Screen name="Tabs">
+        {props => <BottomTabs {...props} setIsLoggedIn={setIsLoggedIn} />}
+      </Stack.Screen>
+
       <Stack.Screen
         name="AddExpense"
         component={AddExpense}

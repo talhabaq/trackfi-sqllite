@@ -178,7 +178,7 @@ const AddScreenWrapper = () => {
   return <AddExpense />;
 };
 
-const BottomTabNavigator = () => {
+const BottomTabNavigator = ({ setIsLoggedIn }) => {
   return (
     <Tab.Navigator
       tabBar={props => <CustomTabBar {...props} />}
@@ -188,7 +188,9 @@ const BottomTabNavigator = () => {
       <Tab.Screen name="Expense" component={ExpenseScreen} />
       <Tab.Screen name="Add" component={AddScreenWrapper} />
       <Tab.Screen name="Stats" component={StatsScreen} />
-      <Tab.Screen name="Settings" component={SettingsScreen} />
+      <Tab.Screen name="Settings">
+        {props => <SettingsScreen {...props} setIsLoggedIn={setIsLoggedIn} />}
+      </Tab.Screen>
     </Tab.Navigator>
   );
 };

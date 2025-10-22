@@ -79,48 +79,49 @@ const SettingsScreen = ({ navigation, setIsLoggedIn }) => {
     Logout: isDark ? LogoutDark : LogoutLight,
     Delete: isDark ? DeleteDark : DeleteLight,
   };
- const handleLogout = () => {
-  Alert.alert('Confirm Logout', 'Are you sure you want to logout?', [
-    { text: 'Cancel', style: 'cancel' },
-    {
-      text: 'Logout',
-      style: 'destructive',
-      onPress: async () => {
-        await clearSession();
-        setIsLoggedIn(false); // ✅ Yahi RootNavigator ko AuthNavigator pe switch karega
-        showMessage({ message: 'Logged out successfully', type: 'success' });
-      },
-    },
-  ]);
-};
-
-const handleDeleteAccount = () => {
-  Alert.alert(
-    'Confirm Delete',
-    'This will permanently delete your account and all data.',
-    [
+  const handleLogout = () => {
+    Alert.alert('Confirm Logout', 'Are you sure you want to logout?', [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Delete',
+        text: 'Logout',
         style: 'destructive',
         onPress: async () => {
-          const email = await getSession();
-          if (email) {
-            await deleteAccount(email);
-            setIsLoggedIn(false); // ✅ Simple state change hi enough hai
-            showMessage({
-              message: 'Account deleted successfully',
-              type: 'danger',
-            });
-          } else {
-            showMessage({ message: 'No account found', type: 'warning' });
-          }
+          console.log('⚙️ Logout pressed');
+          await clearSession();
+          console.log('✅ Session cleared');
+          setIsLoggedIn(false); 
+          showMessage({ message: 'Logged out successfully', type: 'success' });
         },
       },
-    ],
-  );
-};
+    ]);
+  };
 
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Confirm Delete',
+      'This will permanently delete your account and all data.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            const email = await getSession();
+            if (email) {
+              await deleteAccount(email);
+              setIsLoggedIn(false); // ✅ Simple state change hi enough hai
+              showMessage({
+                message: 'Account deleted successfully',
+                type: 'danger',
+              });
+            } else {
+              showMessage({ message: 'No account found', type: 'warning' });
+            }
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <ScrollView
