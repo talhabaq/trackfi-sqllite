@@ -54,7 +54,7 @@ const OnboardingScreen = ({ navigation, onFinish }) => {
       flatListRef.current.scrollToIndex({ index: currentIndex + 1 });
     } else {
       if (onFinish) {
-        onFinish(); // ✅ set onboarding flag and go to AuthNavigator
+        onFinish(); 
       }
     }
   };

@@ -115,19 +115,20 @@ const AllExpensesScreen = () => {
     }
     setModalVisible(false);
   };
-
   const getCategoryIcon = category => {
     switch (category?.toLowerCase()) {
       case 'food':
         return FoodIcon;
       case 'transport':
-      case 'transportation':
         return TransportIcon;
-      case 'health':
-      case 'healthcare':
-        return HealthIcon;
       case 'shopping':
         return ShoppingIcon;
+      case 'entertainment':
+        return require('../../assets/svgs/entertainment.svg').default;
+      case 'bills':
+        return require('../../assets/svgs/bills.svg').default;
+      case 'health':
+        return HealthIcon;
       default:
         return FoodIcon;
     }

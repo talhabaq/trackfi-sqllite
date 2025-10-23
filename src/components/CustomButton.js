@@ -12,7 +12,7 @@ const CustomButton = ({
   style,
   textStyle,
   width = wp('90%'),
-  height = hp('7.5%'),
+  height = hp('7%'),
 }) => {
   const colors = useTheme();
 

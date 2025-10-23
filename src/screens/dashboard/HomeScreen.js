@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -13,9 +13,12 @@ import {
 } from 'react-native-responsive-screen';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { getAllExpenses, deleteExpense } from '../../utils/database';
+import {
+  getAllExpenses,
+  deleteExpense,
+  getTotalExpensesByDateRange,
+} from '../../utils/database';
 
-// Components & SVGs
 import CustomHeader from '../../components/CustomHeader';
 import CustomModal from '../../components/CustomModal';
 import Graph from '../../assets/svgs/graph.svg';
@@ -53,7 +56,14 @@ const QuickCard = ({ icon: Icon, label, value, change }) => {
   );
 };
 
-const TransactionCard = ({ icon: Icon, category, title, amount, onDelete }) => {
+const TransactionCard = ({
+  icon: Icon,
+  category,
+  title,
+  amount,
+  id,
+  onDelete,
+}) => {
   const navigation = useNavigation();
   const theme = useTheme();
   return (
@@ -73,6 +83,7 @@ const TransactionCard = ({ icon: Icon, category, title, amount, onDelete }) => {
           </Text>
         </View>
       </View>
+
       <View style={styles.transRight}>
         <Text style={[styles.transAmount, { color: theme.text }]}>
           RS {amount}
@@ -80,10 +91,13 @@ const TransactionCard = ({ icon: Icon, category, title, amount, onDelete }) => {
         <View style={styles.actionsRow}>
           <TouchableOpacity
             style={styles.actionBtn}
-            onPress={() => navigation.navigate('ExpenseDetail')}
+            onPress={() =>
+              navigation.navigate('ExpenseDetail', { expenseId: id })
+            }
           >
             <EyeIcon width={wp('5.5%')} height={wp('5.5%')} />
           </TouchableOpacity>
+
           <TouchableOpacity style={styles.actionBtn} onPress={onDelete}>
             <DeleteIcon
               width={wp('5.5%')}
@@ -112,7 +126,14 @@ const HomeScreen = ({ navigation }) => {
     const data = await getAllExpenses();
     setExpenses(data);
   };
-
+  // Helper function to format date to 'YYYY-MM-DD' for database queries
+  const formatDate = date => {
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
   // 🧮 Filter by date
   const filteredExpenses = useMemo(() => {
     const today = new Date();
@@ -127,7 +148,16 @@ const HomeScreen = ({ navigation }) => {
           expenseDate.getFullYear() === today.getFullYear()
         );
       } else if (activeTab === 'This Week') {
-        return diffDays <= 7;
+        // Start of week (Sunday)
+        const firstDayOfWeek = new Date(today);
+        firstDayOfWeek.setDate(today.getDate() - today.getDay());
+        firstDayOfWeek.setHours(0, 0, 0, 0);
+
+        const lastDayOfWeek = new Date(firstDayOfWeek);
+        lastDayOfWeek.setDate(firstDayOfWeek.getDate() + 6);
+        lastDayOfWeek.setHours(23, 59, 59, 999);
+
+        return expenseDate >= firstDayOfWeek && expenseDate <= lastDayOfWeek;
       } else if (activeTab === 'This Month') {
         return (
           expenseDate.getMonth() === today.getMonth() &&
@@ -138,16 +168,132 @@ const HomeScreen = ({ navigation }) => {
     });
   }, [expenses, activeTab]);
 
-  // 💰 Calculate total
+  // 💰 Calculate current period total
   const totalAmount = useMemo(
     () => filteredExpenses.reduce((sum, item) => sum + (item.amount || 0), 0),
     [filteredExpenses],
   );
 
+  // 📈 Calculate percentage change
+  const calculateChange = useCallback(async () => {
+    let currentPeriodTotal = 0;
+    let previousPeriodTotal = 0;
+    const today = new Date();
+
+    if (activeTab === 'Today') {
+      const todayFormatted = formatDate(today);
+      currentPeriodTotal = await getTotalExpensesByDateRange(
+        todayFormatted,
+        todayFormatted,
+      );
+
+      const yesterday = new Date(today);
+      yesterday.setDate(today.getDate() - 1);
+      const yesterdayFormatted = formatDate(yesterday);
+      previousPeriodTotal = await getTotalExpensesByDateRange(
+        yesterdayFormatted,
+        yesterdayFormatted,
+      );
+    } else if (activeTab === 'This Week') {
+      // Current Week
+      const startOfCurrentWeek = new Date(today);
+      startOfCurrentWeek.setDate(today.getDate() - today.getDay()); // Sunday
+      const endOfCurrentWeek = new Date(startOfCurrentWeek);
+      endOfCurrentWeek.setDate(startOfCurrentWeek.getDate() + 6);
+      currentPeriodTotal = await getTotalExpensesByDateRange(
+        formatDate(startOfCurrentWeek),
+        formatDate(endOfCurrentWeek),
+      );
+
+      // Previous Week
+      const startOfPreviousWeek = new Date(startOfCurrentWeek);
+      startOfPreviousWeek.setDate(startOfCurrentWeek.getDate() - 7);
+      const endOfPreviousWeek = new Date(endOfCurrentWeek);
+      endOfPreviousWeek.setDate(endOfCurrentWeek.getDate() - 7);
+      previousPeriodTotal = await getTotalExpensesByDateRange(
+        formatDate(startOfPreviousWeek),
+        formatDate(endOfPreviousWeek),
+      );
+    } else if (activeTab === 'This Month') {
+      // Current Month
+      const startOfCurrentMonth = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        1,
+      );
+      const endOfCurrentMonth = new Date(
+        today.getFullYear(),
+        today.getMonth() + 1,
+        0,
+      );
+      currentPeriodTotal = await getTotalExpensesByDateRange(
+        formatDate(startOfCurrentMonth),
+        formatDate(endOfCurrentMonth),
+      );
+
+      // Previous Month
+      const startOfPreviousMonth = new Date(
+        today.getFullYear(),
+        today.getMonth() - 1,
+        1,
+      );
+      const endOfPreviousMonth = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        0,
+      );
+      previousPeriodTotal = await getTotalExpensesByDateRange(
+        formatDate(startOfPreviousMonth),
+        formatDate(endOfPreviousMonth),
+      );
+    }
+
+    if (previousPeriodTotal === 0 && currentPeriodTotal === 0) {
+      return '0%'; // No change if both are zero
+    }
+    if (previousPeriodTotal === 0) {
+      return `+${currentPeriodTotal > 0 ? 100 : 0}%`; // If previous was zero and current is positive, 100% increase (or more conceptually, infinite)
+    }
+
+    const change =
+      ((currentPeriodTotal - previousPeriodTotal) / previousPeriodTotal) * 100;
+    return `${change >= 0 ? '+' : ''}${change.toFixed(1)}%`;
+  }, [activeTab]);
+
+  const [percentageChange, setPercentageChange] = useState('0%');
+
+  useEffect(() => {
+    // Recalculate percentage change whenever activeTab or expenses change
+    const updateChange = async () => {
+      const change = await calculateChange();
+      setPercentageChange(change);
+    };
+    updateChange();
+  }, [activeTab, expenses, calculateChange]);
+
   const handleDelete = async () => {
     await deleteExpense(selectedId);
     setModalVisible(false);
     fetchExpenses();
+  };
+  const getCategoryIcon = category => {
+    switch (category?.toLowerCase()) {
+      case 'food':
+        return FoodIcon;
+      case 'transport':
+        return TransportIcon;
+      case 'shopping':
+        return ShoppingIcon;
+      case 'entertainment':
+        return require('../../assets/svgs/entertainment.svg').default;
+      case 'bills':
+        return require('../../assets/svgs/bills.svg').default;
+      case 'health':
+      case 'healthcare':
+        return HealthIcon;
+      default:
+        return FoodIcon;
+    }
   };
 
   return (
@@ -180,25 +326,25 @@ const HomeScreen = ({ navigation }) => {
           icon={BalanceIcon}
           label="Total Balance"
           value={`RS ${totalAmount.toFixed(2)}`}
-          change="+12.5%"
+          change={percentageChange}
         />
         <QuickCard
           icon={SpendingIcon}
           label="Monthly Spending"
           value={`RS ${totalAmount.toFixed(2)}`}
-          change="+12.5%"
+          change={percentageChange}
         />
         <QuickCard
           icon={GoalsIcon}
           label="Active Goals"
           value="3"
-          change="+12.5%"
+          change={percentageChange}
         />
         <QuickCard
           icon={BankIcon}
           label="Bank Accounts"
           value="4"
-          change="+12.5%"
+          change={percentageChange}
         />
       </View>
 
@@ -241,14 +387,11 @@ const HomeScreen = ({ navigation }) => {
       {/* Transactions */}
       {filteredExpenses.length > 0 ? (
         filteredExpenses.map(exp => {
-          let Icon = FoodIcon;
-          if (exp.category === 'Transportation') Icon = TransportIcon;
-          else if (exp.category === 'Healthcare') Icon = HealthIcon;
-          else if (exp.category === 'Shopping') Icon = ShoppingIcon;
-
+          const Icon = getCategoryIcon(exp.category);
           return (
             <TransactionCard
               key={exp.id}
+              id={exp.id}
               icon={Icon}
               category={exp.category}
               title={exp.title}
@@ -313,7 +456,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginBottom: hp('2%'),
   },
   card: {
     width: '48%',
@@ -365,6 +507,7 @@ const styles = StyleSheet.create({
     borderRadius: wp('3%'),
     paddingVertical: hp('3%'),
     alignItems: 'center',
+    marginBottom: hp('2%'),
   },
   amountLabel: {
     fontSize: wp('3.5%'),

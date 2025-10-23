@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('3%'),
     marginVertical: hp('1%'),
     backgroundColor: isFocused ? '#16A34A1F' : 'transparent',
-    paddingVertical: hp('1.5%'),
+    height: hp('7%'),
   }),
   input: colors => ({
     flex: 1,

@@ -1,6 +1,5 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import OnboardingScreen from '../screens/auth/OnboardingScreen';
 import AuthScreen from '../screens/auth/AuthScreen';
 import EmailVerification from '../screens/auth/EmailVerification';
 import Profile from '../screens/auth/Profile';
@@ -11,7 +10,6 @@ const Stack = createStackNavigator();
 const AuthNavigator = ({ setIsLoggedIn }) => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Onboarding" component={OnboardingScreen} />
       <Stack.Screen name="AuthScreen">
         {props => <AuthScreen {...props} setIsLoggedIn={setIsLoggedIn} />}
       </Stack.Screen>
