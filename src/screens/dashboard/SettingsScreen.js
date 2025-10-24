@@ -86,10 +86,10 @@ const SettingsScreen = ({ navigation, setIsLoggedIn }) => {
         text: 'Logout',
         style: 'destructive',
         onPress: async () => {
-          console.log('⚙️ Logout pressed');
+          console.log('Logout pressed');
           await clearSession();
-          console.log('✅ Session cleared');
-          setIsLoggedIn(false); 
+          console.log('Session cleared');
+          setIsLoggedIn(false);
           showMessage({ message: 'Logged out successfully', type: 'success' });
         },
       },
@@ -109,7 +109,7 @@ const SettingsScreen = ({ navigation, setIsLoggedIn }) => {
             const email = await getSession();
             if (email) {
               await deleteAccount(email);
-              setIsLoggedIn(false); // ✅ Simple state change hi enough hai
+              setIsLoggedIn(false);
               showMessage({
                 message: 'Account deleted successfully',
                 type: 'danger',

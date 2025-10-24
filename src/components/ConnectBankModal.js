@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import {
 } from 'react-native-responsive-screen';
 import { useTheme } from '../theme/ThemeProvider';
 import CustomButton from '../components/CustomButton';
+import { getAllBanks, updateBankConnection } from '../utils/database';
 
 // SVGs
 import BankIconDark from '../assets/svgs/bank.svg';
@@ -26,24 +27,48 @@ import CheckCircle from '../assets/svgs/check-circle.svg';
 import CheckboxChecked from '../assets/svgs/checkbox-checked.svg';
 import CheckboxUnchecked from '../assets/svgs/checkbox-unchecked.svg';
 
-const banks = ['Meezan Bank', 'Faisal Bank', 'HBL', 'Bank Al Habib'];
-
 const ConnectBankModal = ({ visible, onClose }) => {
   const colors = useTheme();
   const [step, setStep] = useState(1);
-  const [selectedBank, setSelectedBank] = useState('HBL');
+  const [dbBanks, setDbBanks] = useState([]);
+  const [selectedBank, setSelectedBank] = useState(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [autoSync, setAutoSync] = useState(false);
 
+  useEffect(() => {
+    if (visible) {
+      fetchBanks();
+      resetForm();
+    }
+  }, [visible]);
+
+  const resetForm = () => {
+    setStep(1);
+    setUsername('');
+    setPassword('');
+    setAutoSync(false);
+    setSelectedBank(null);
+  };
+
+  const fetchBanks = async () => {
+    const banks = await getAllBanks();
+    setDbBanks(banks);
+  };
+
+  const handleNext = () => {
+    if (!selectedBank) return;
+    setStep(2);
+  };
+
   const handleConnect = () => {
+    if (!selectedBank) return;
+    updateBankConnection(selectedBank.id, username, password, autoSync);
+
     setStep(3);
     setTimeout(() => {
       if (onClose) onClose();
-      setStep(1);
-      setUsername('');
-      setPassword('');
-      setAutoSync(false);
+      resetForm();
     }, 2000);
   };
 
@@ -82,21 +107,21 @@ const ConnectBankModal = ({ visible, onClose }) => {
             </TouchableOpacity>
           </View>
 
-          {/* STEP 1 - Select Bank */}
+          {/* STEP 1 */}
           {step === 1 && (
             <>
               <FlatList
-                data={banks}
-                keyExtractor={item => item}
+                data={dbBanks}
+                keyExtractor={item => item.id.toString()}
                 renderItem={({ item }) => (
                   <TouchableOpacity
                     style={styles.bankItem}
                     onPress={() => setSelectedBank(item)}
                   >
                     <Text style={[styles.bankText, { color: colors.text }]}>
-                      {item}
+                      {item.name}
                     </Text>
-                    {selectedBank === item && (
+                    {selectedBank?.id === item.id && (
                       <TickIcon
                         width={wp('5%')}
                         height={wp('5%')}
@@ -105,39 +130,16 @@ const ConnectBankModal = ({ visible, onClose }) => {
                     )}
                   </TouchableOpacity>
                 )}
-                ItemSeparatorComponent={() => (
-                  <View
-                    style={[styles.separator, { borderColor: colors.border }]}
-                  />
-                )}
               />
-              <CustomButton
-                title="Next"
-                onPress={() => setStep(2)}
-                width="100%"
-                style={{ marginTop: hp('2%') }}
-              />
+              <CustomButton title="Next" onPress={handleNext} width="100%" />
             </>
           )}
 
-          {/* STEP 2 - Connect Account */}
+          {/* STEP 2 */}
           {step === 2 && (
             <View style={{ alignItems: 'center' }}>
-              <View
-                style={[styles.bankIcon, { backgroundColor: colors.secondary }]}
-              >
-                <Text style={[styles.bankInitial, { color: colors.text }]}>
-                  {selectedBank.charAt(0)}
-                </Text>
-              </View>
-
-              <Text
-                style={[
-                  styles.bankName,
-                  { color: colors.text, marginBottom: hp('3%') },
-                ]}
-              >
-                {selectedBank}
+              <Text style={[styles.bankName, { color: colors.text }]}>
+                {selectedBank?.name}
               </Text>
 
               <TextInput
@@ -147,10 +149,7 @@ const ConnectBankModal = ({ visible, onClose }) => {
                 onChangeText={setUsername}
                 style={[
                   styles.input,
-                  {
-                    borderColor: colors.border,
-                    color: colors.text,
-                  },
+                  { borderColor: colors.border, color: colors.text },
                 ]}
               />
               <TextInput
@@ -161,30 +160,18 @@ const ConnectBankModal = ({ visible, onClose }) => {
                 onChangeText={setPassword}
                 style={[
                   styles.input,
-                  {
-                    borderColor: colors.border,
-                    color: colors.text,
-                  },
+                  { borderColor: colors.border, color: colors.text },
                 ]}
               />
 
-              {/* Checkbox Row */}
               <TouchableOpacity
                 style={styles.checkboxRow}
                 onPress={() => setAutoSync(!autoSync)}
               >
                 {autoSync ? (
-                  <CheckboxChecked
-                    width={wp('5%')}
-                    height={wp('5%')}
-                    color={colors.primary}
-                  />
+                  <CheckboxChecked width={wp('5%')} height={wp('5%')} />
                 ) : (
-                  <CheckboxUnchecked
-                    width={wp('5%')}
-                    height={wp('5%')}
-                    color={colors.border}
-                  />
+                  <CheckboxUnchecked width={wp('5%')} height={wp('5%')} />
                 )}
                 <Text style={[styles.checkboxLabel, { color: colors.text }]}>
                   Enable Auto-Sync Transactions
@@ -196,14 +183,10 @@ const ConnectBankModal = ({ visible, onClose }) => {
                 onPress={handleConnect}
                 width="100%"
               />
-
-              <Text style={[styles.footerText, { color: colors.placeholder }]}>
-                Your data is secure and encrypted
-              </Text>
             </View>
           )}
 
-          {/* STEP 3 - Success */}
+          {/* STEP 3 */}
           {step === 3 && (
             <View style={styles.successContainer}>
               <CheckCircle
@@ -213,9 +196,6 @@ const ConnectBankModal = ({ visible, onClose }) => {
               />
               <Text style={[styles.successTitle, { color: colors.text }]}>
                 Connection Successful!
-              </Text>
-              <Text style={[styles.successDesc, { color: colors.placeholder }]}>
-                Your transactions are now syncing securely.
               </Text>
             </View>
           )}

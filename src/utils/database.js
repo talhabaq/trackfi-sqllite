@@ -47,6 +47,33 @@ export const initDB = async () => {
         password TEXT NOT NULL
       );
     `);
+    // Bank table
+    db.execute(`
+  CREATE TABLE IF NOT EXISTS banks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    username TEXT,
+    password TEXT,
+    auto_sync INTEGER DEFAULT 0
+  );
+`);
+
+    console.log('Banks table ready');
+
+    // Insert default banks only once
+    const bankCheck = db.execute(`SELECT COUNT(*) AS total FROM banks;`);
+    if (bankCheck.rows.item(0).total === 0) {
+      const defaultBanks = [
+        'Meezan Bank',
+        'Faisal Bank',
+        'HBL',
+        'Bank Al Habib',
+      ];
+      defaultBanks.forEach(bank => {
+        db.execute(`INSERT INTO banks (name) VALUES (?);`, [bank]);
+      });
+      console.log('Default banks added');
+    }
 
     console.log('Tables initialized');
   } catch (error) {
@@ -380,4 +407,27 @@ export const getAnalyticsData = async (filter = 'monthly') => {
     console.error('getAnalyticsData error:', err);
     return null;
   }
+};
+export const getAllBanks = async () => {
+  const db = getDB();
+  const result = db.execute(`SELECT * FROM banks;`);
+  const rows = [];
+  for (let i = 0; i < result.rows.length; i++) {
+    rows.push(result.rows.item(i));
+  }
+  return rows;
+};
+
+export const updateBankConnection = async (
+  id,
+  username,
+  password,
+  auto_sync,
+) => {
+  const db = getDB();
+  db.execute(
+    `UPDATE banks SET username=?, password=?, auto_sync=? WHERE id=?;`,
+    [username, password, auto_sync ? 1 : 0, id],
+  );
+  console.log('Bank connected:', id);
 };
